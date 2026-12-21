@@ -1,0 +1,115 @@
+<?php
+
+declare(strict_types=1);
+use Veil\Packs\DE\GermanyPack;
+use Veil\Packs\IN\IndiaPack;
+use Veil\Packs\US\UnitedStatesPack;
+
+return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Countries
+    |--------------------------------------------------------------------------
+    |
+    | The country packs to enable, by ISO 3166-1 alpha-2 code. Each code must
+    | have a matching entry in "packs" below.
+    |
+    */
+
+    'countries' => ['IN', 'US', 'DE'],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Global detectors
+    |--------------------------------------------------------------------------
+    |
+    | Detectors that run whatever countries are enabled.
+    | Available: email, credit_card, iban, ip_address.
+    |
+    */
+
+    'global' => ['email', 'credit_card', 'iban'],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Country packs
+    |--------------------------------------------------------------------------
+    |
+    | Code => class implementing Veil\Contracts\CountryPack. Add your own here.
+    |
+    */
+
+    'packs' => [
+        'IN' => IndiaPack::class,
+        'US' => UnitedStatesPack::class,
+        'DE' => GermanyPack::class,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Mode
+    |--------------------------------------------------------------------------
+    |
+    | tokenize: reversible placeholders such as <IN_PAN_1>, stored in the vault
+    | redact:   irreversible labels such as [IN_PAN]
+    | mask:     irreversible partial masking such as XXXXXXXX1234
+    |
+    */
+
+    'mode' => 'tokenize',
+
+    'token_format' => '<%s_%d>',
+
+    'redact_format' => '[%s]',
+
+    // Number of trailing characters kept visible in "mask" mode.
+    'mask_visible' => 4,
+
+    'mask_char' => 'X',
+
+    /*
+    |--------------------------------------------------------------------------
+    | Confidence
+    |--------------------------------------------------------------------------
+    |
+    | Findings below this confidence (0-1) are ignored.
+    |
+    */
+
+    'min_confidence' => 0.6,
+
+    // Types to skip entirely, e.g. ['IN_MOBILE', 'US_PHONE'].
+    'disabled_types' => [],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Context words
+    |--------------------------------------------------------------------------
+    |
+    | Override the context words of a detector, by type. Words are matched
+    | case-insensitively within ~40 characters of a candidate value.
+    | Example: 'IN_PAN' => ['PAN', 'permanent account number', 'पैन'],
+    |
+    */
+
+    'context_words' => [],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Vault
+    |--------------------------------------------------------------------------
+    |
+    | Where tokenize mode keeps the placeholder => value mapping.
+    | driver: array (per request) | cache (any Laravel cache store)
+    |
+    */
+
+    'vault' => [
+        'driver' => 'cache',
+        'store' => null,
+        'ttl' => 3600,
+        'prefix' => 'veil:',
+    ],
+
+];

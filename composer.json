@@ -1,0 +1,65 @@
+{
+    "name": "shailesh-ladumor/laravel-veil",
+    "description": "Keep personal data out of your AI prompts. Masks national IDs, tax numbers, phones, emails and cards before they reach the LLM, and restores them in the reply.",
+    "keywords": ["laravel", "pii", "privacy", "ai", "llm", "masking", "tokenization", "gdpr", "dpdp", "laravel-ai"],
+    "homepage": "https://github.com/shailesh-ladumor/laravel-veil",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Shailesh Ladumor",
+            "role": "Developer"
+        }
+    ],
+    "require": {
+        "php": "^8.3",
+        "illuminate/contracts": "^12.0|^13.0",
+        "illuminate/support": "^12.0|^13.0",
+        "spatie/laravel-package-tools": "^1.16"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.0",
+        "laravel/ai": "^1.0",
+        "laravel/pint": "^1.18",
+        "orchestra/testbench": "^10.0|^11.0",
+        "pestphp/pest": "^3.0|^4.0",
+        "pestphp/pest-plugin-laravel": "^3.0|^4.0"
+    },
+    "suggest": {
+        "laravel/ai": "Required to use the Veil\\Ai\\MaskPersonalData agent middleware (^1.0)."
+    },
+    "autoload": {
+        "psr-4": {
+            "Veil\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Veil\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "vendor/bin/pest",
+        "test-coverage": "vendor/bin/pest --coverage",
+        "analyse": "vendor/bin/phpstan analyse --memory-limit=1G",
+        "format": "vendor/bin/pint",
+        "format-check": "vendor/bin/pint --test"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Veil\\VeilServiceProvider"
+            ],
+            "aliases": {
+                "Veil": "Veil\\Facades\\Veil"
+            }
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
