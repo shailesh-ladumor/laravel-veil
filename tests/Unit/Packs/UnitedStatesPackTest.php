@@ -62,6 +62,12 @@ describe('US_ITIN', function (): void {
         expect((new ItinDetector)->isValid($value))->toBeFalse();
     })->with(['912-49-1234', '912-66-1234', '912-69-1234', '912-89-1234', '912-93-1234', '812-70-1234']);
 
+    it('scores dashed ITINs 0.7 without context and excludes the advertising block', function (): void {
+        expect(detect(new ItinDetector, 'ref 912-70-1234')[0]->confidence)->toBe(0.7)
+            ->and((new ItinDetector)->isValid('987-65-4321'))->toBeFalse()
+            ->and((new ItinDetector)->isValid('987-64-4321'))->toBeTrue();
+    });
+
     it('needs context without dashes', function (): void {
         expect(found('ref 912701234'))->toBe([])
             ->and(found('ITIN 912701234')['US_ITIN'] ?? [])->toBe(['912701234']);

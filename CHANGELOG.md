@@ -1,0 +1,22 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
+
+## [0.1.0] - 2026-12-21
+
+### Added
+
+- `Veil::mask()`, `unmask()`, `scan()`, `forget()`, `extend()` and `isValid()`, with `tokenize`, `redact` and `mask` modes.
+- Tolerant `unmask()`: accepts placeholders with changed case or spacing and HTML/JSON-escaped brackets; leaves unknown ones untouched.
+- Vault drivers: `array` and `cache` (encrypted with the app key by default, TTL renewed on write).
+- Global detectors: `EMAIL`, `CREDIT_CARD`, `IBAN`, `IP_ADDRESS`.
+- India pack: `IN_AADHAAR`, `IN_PAN`, `IN_GSTIN`, `IN_UPI`, `IN_IFSC`, `IN_MOBILE`, `IN_VOTER_ID`.
+- United States pack: `US_SSN`, `US_ITIN`, `US_EIN`, `US_PHONE`.
+- Germany pack: `DE_TAX_ID`, `DE_VAT`, `DE_PHONE`.
+- Checksums: Luhn, Luhn mod 36, Verhoeff, ISO 7064 Mod 97-10 and Mod 11,10.
+- Laravel AI SDK agent middleware `Veil\Ai\MaskPersonalData` (user, assistant and tool-result messages; optional instructions; opt-in `restoreResponse` and `restoreToolArguments`).
+- Redacting replacement for laravel/ai's conversation title agent.
+- Monolog processor and log channel tap.
+- `veil:{type}` validation rule and `VeilRule` object, with English and German messages.
+
+[0.1.0]: https://github.com/shailesh-ladumor/laravel-veil/releases/tag/v0.1.0
