@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Veil\Tests;
 
 use Illuminate\Support\Facades\Facade;
+use Laravel\Ai\AiServiceProvider;
 use Orchestra\Testbench\TestCase as Orchestra;
 use Veil\Contracts\Vault;
 use Veil\Facades\Veil as VeilFacade;
@@ -15,7 +16,10 @@ abstract class TestCase extends Orchestra
 {
     protected function getPackageProviders($app): array
     {
-        return [VeilServiceProvider::class];
+        return array_values(array_filter([
+            class_exists(AiServiceProvider::class) ? AiServiceProvider::class : null,
+            VeilServiceProvider::class,
+        ]));
     }
 
     protected function getPackageAliases($app): array

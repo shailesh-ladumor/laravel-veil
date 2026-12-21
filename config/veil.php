@@ -114,4 +114,19 @@ return [
         'encrypt' => true,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Laravel AI SDK
+    |--------------------------------------------------------------------------
+    |
+    | laravel/ai sends the first message of a remembered conversation to the
+    | provider to generate its title, outside your agent's middleware. When
+    | true (and laravel/ai is installed), Veil redacts personal data in it.
+    |
+    */
+
+    'ai' => [
+        'mask_conversation_titles' => true,
+    ],
+
 ];

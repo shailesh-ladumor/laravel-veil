@@ -51,6 +51,22 @@ final class VeilServiceProvider extends PackageServiceProvider
 
             return new Veil($app->make(Vault::class), $config);
         });
+
+        $this->registerAiIntegration();
+    }
+
+    /**
+     * Only touches laravel/ai classes when the package is installed.
+     */
+    private function registerAiIntegration(): void
+    {
+        $titleAgent = 'Laravel\\Ai\\Agents\\ConversationTitleAgent';
+
+        if (! class_exists($titleAgent) || ! (bool) $this->app->make('config')->get('veil.ai.mask_conversation_titles', true)) {
+            return;
+        }
+
+        $this->app->bind($titleAgent, 'Veil\\Ai\\MaskedConversationTitleAgent');
     }
 
     public function packageBooted(): void

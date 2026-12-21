@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Cache;
 use Veil\Contracts\CountryPack;
+use Veil\Contracts\Vault;
 use Veil\Detection\RegexDetector;
 use Veil\Exceptions\VeilException;
 use Veil\Facades\Veil;
@@ -127,7 +128,7 @@ it('returns the text unchanged when nothing is found', function (): void {
 
     expect($result->text)->toBe('Nothing to see here.')
         ->and($result->findings)->toBe([])
-        ->and(app(\Veil\Contracts\Vault::class)->all('n'))->toBe([]);
+        ->and(app(Vault::class)->all('n'))->toBe([]);
 });
 
 it('forgets a vault', function (): void {
