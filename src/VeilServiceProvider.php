@@ -8,6 +8,8 @@ use Illuminate\Contracts\Cache\Factory as CacheFactory;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Encryption\StringEncrypter;
 use Illuminate\Contracts\Validation\Factory as ValidationFactory;
+use Illuminate\Support\Facades\Lang;
+use Illuminate\Validation\Validator;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
 use Veil\Contracts\Vault;
@@ -75,14 +77,21 @@ final class VeilServiceProvider extends PackageServiceProvider
             $validator->extend(
                 'veil',
                 static fn (string $attribute, mixed $value, array $parameters): bool => (new VeilRule((string) ($parameters[0] ?? '')))->passes($value),
-                'veil::validation.invalid',
+                VeilRule::MESSAGE,
             );
 
-            $validator->replacer('veil', static fn (string $message, string $attribute, string $rule, array $parameters): string => str_replace(
-                ':type',
-                (new VeilRule((string) ($parameters[0] ?? '')))->label(),
-                $message,
-            ));
+            $validator->replacer('veil', static function (string $message, string $attribute, string $rule, array $parameters, Validator $validator): string {
+                $label = (new VeilRule((string) ($parameters[0] ?? '')))->label();
+
+                // No "validation.veil" line in the app's own lang files: use Veil's translated message.
+                if ($message === VeilRule::MESSAGE) {
+                    $translated = Lang::get(VeilRule::MESSAGE, ['attribute' => $validator->getDisplayableAttribute($attribute), 'type' => $label]);
+
+                    return is_string($translated) ? $translated : $message;
+                }
+
+                return str_replace(':type', $label, $message);
+            });
         });
     }
 }

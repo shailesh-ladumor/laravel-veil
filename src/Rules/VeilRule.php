@@ -17,6 +17,8 @@ use Veil\Veil;
  */
 final class VeilRule implements ValidationRule
 {
+    public const MESSAGE = 'veil::validation.invalid';
+
     public readonly string $type;
 
     public function __construct(string $type)
@@ -44,7 +46,7 @@ final class VeilRule implements ValidationRule
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         if (! $this->passes($value)) {
-            $fail('veil::validation.invalid')->translate(['type' => $this->label()]);
+            $fail(self::MESSAGE)->translate(['type' => $this->label()]);
         }
     }
 

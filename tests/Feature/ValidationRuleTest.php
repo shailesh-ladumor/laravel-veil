@@ -1,0 +1,74 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Support\Facades\Validator;
+use Veil\Checksums\Iso7064Mod11_10;
+use Veil\Checksums\LuhnMod36;
+use Veil\Checksums\Mod97;
+use Veil\Checksums\Verhoeff;
+use Veil\Detectors\Global\EmailDetector;
+use Veil\Rules\VeilRule;
+use Veil\Tests\Support\Fake;
+
+function generated(string $payload, string $check): string
+{
+    return $payload.$check;
+}
+
+it('validates with the string rule', function (string $rule, string $valid, string $invalid): void {
+    expect(Validator::make(['v' => $valid], ['v' => "veil:{$rule}"])->passes())->toBeTrue()
+        ->and(Validator::make(['v' => $invalid], ['v' => "veil:{$rule}"])->passes())->toBeFalse();
+})->with([
+    'pan' => ['in.pan', 'ABCPE1234F', 'ABCDE1234F'],
+    'aadhaar' => fn () => ['in.aadhaar', $v = generated('23456789012', Verhoeff::checkDigit('23456789012')), Fake::breakCheck($v)],
+    'gstin' => fn () => ['in.gstin', $v = generated('27ABCPE1234F1Z', LuhnMod36::checkCharacter('27ABCPE1234F1Z')), Fake::breakCheck($v)],
+    'de vat' => fn () => ['de.vat', $v = 'DE'.generated('12345678', Iso7064Mod11_10::checkDigit('12345678')), Fake::breakCheck($v)],
+    'de tax id' => fn () => ['de.tax_id', $v = generated('1234567891', Iso7064Mod11_10::checkDigit('1234567891')), Fake::breakCheck($v)],
+    'ssn' => ['us.ssn', '123-45-6789', '666-45-6789'],
+    'iban' => fn () => ['iban', $v = 'DE'.Mod97::checkDigits('123456781234567890DE').'123456781234567890', Fake::breakCheck($v)],
+    'email' => ['email', 'a@b.com', 'a@b'],
+    'type name' => ['IN_PAN', 'ABCPE1234F', 'ABCPE0000F'],
+]);
+
+it('only needs the format, not context words', function (): void {
+    expect(Validator::make(['ein' => Fake::ein(), 'epic' => Fake::epic()], ['ein' => 'veil:us.ein', 'epic' => 'veil:in.voter_id'])->passes())->toBeTrue();
+});
+
+it('works with packs that are not enabled', function (): void {
+    $this->veil(['countries' => []]);
+
+    expect(Validator::make(['v' => 'ABCPE1234F'], ['v' => 'veil:in.pan'])->passes())->toBeTrue();
+});
+
+it('has a translated message with the type label', function (): void {
+    $validator = Validator::make(['pan' => 'nope', 'x' => 'nope'], ['pan' => 'veil:in.pan', 'x' => 'veil:xx.unknown']);
+
+    expect($validator->errors()->first('pan'))->toBe('The pan field must be a valid PAN.')
+        ->and($validator->errors()->first('x'))->toBe('The x field must be a valid XX_UNKNOWN.');
+
+    app()->setLocale('de');
+
+    expect(Validator::make(['vat' => 'x'], ['vat' => 'veil:de.vat'])->errors()->first('vat'))
+        ->toBe('Das Feld vat muss eine gültige Umsatzsteuer-Identifikationsnummer sein.');
+});
+
+it('works as a rule object', function (): void {
+    $validator = Validator::make(['pan' => 'nope', 'ok' => 'ABCPE1234F', 'n' => 12, 'a' => ['x']], [
+        'pan' => [new VeilRule('in.pan')],
+        'ok' => [new VeilRule('IN_PAN')],
+        'n' => [new VeilRule('in.pan')],
+        'a' => [new VeilRule('in.pan')],
+    ]);
+
+    expect($validator->errors()->keys())->toBe(['pan', 'n', 'a'])
+        ->and($validator->errors()->first('pan'))->toBe('The pan field must be a valid PAN.')
+        ->and((new VeilRule('de.tax-id'))->type)->toBe('DE_TAX_ID');
+});
+
+it('exposes isValid() on the manager', function (): void {
+    expect(Veil\Facades\Veil::isValid('in.pan', 'ABCPE1234F'))->toBeFalse()
+        ->and(Veil\Facades\Veil::isValid('IN_PAN', 'ABCPE1234F'))->toBeTrue()
+        ->and(Veil\Facades\Veil::isValid('NOPE', 'x'))->toBeFalse()
+        ->and(Veil\Facades\Veil::detector('email'))->toBeInstanceOf(EmailDetector::class);
+});
