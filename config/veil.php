@@ -101,7 +101,8 @@ return [
     |--------------------------------------------------------------------------
     |
     | Where tokenize mode keeps the placeholder => value mapping.
-    | driver: array (per request) | cache (any Laravel cache store)
+    | driver:  array (per request) | cache (any Laravel cache store)
+    | encrypt: encrypt the cached map with the application key
     |
     */
 
@@ -110,6 +111,7 @@ return [
         'store' => null,
         'ttl' => 3600,
         'prefix' => 'veil:',
+        'encrypt' => true,
     ],
 
 ];

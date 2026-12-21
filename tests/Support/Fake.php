@@ -1,0 +1,165 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Veil\Tests\Support;
+
+use Veil\Checksums\Iso7064Mod11_10;
+use Veil\Checksums\Luhn;
+use Veil\Checksums\LuhnMod36;
+use Veil\Checksums\Mod97;
+use Veil\Checksums\Verhoeff;
+use Veil\Detectors\Global\IbanDetector;
+use Veil\Packs\US\EinDetector;
+
+/**
+ * Generates syntactically valid, fake identifiers from the algorithms themselves.
+ * Nothing here is (knowingly) a real person's data.
+ */
+final class Fake
+{
+    public static function seed(int $seed = 42): void
+    {
+        mt_srand($seed);
+    }
+
+    public static function digits(int $length, bool $leadingNonZero = false): string
+    {
+        $out = $leadingNonZero ? (string) mt_rand(1, 9) : '';
+
+        while (strlen($out) < $length) {
+            $out .= (string) mt_rand(0, 9);
+        }
+
+        return $out;
+    }
+
+    public static function letters(int $length): string
+    {
+        $out = '';
+
+        for ($i = 0; $i < $length; $i++) {
+            $out .= chr(mt_rand(65, 90));
+        }
+
+        return $out;
+    }
+
+    public static function aadhaar(): string
+    {
+        do {
+            $payload = (string) mt_rand(2, 9).self::digits(10);
+            $number = $payload.Verhoeff::checkDigit($payload);
+        } while ($number === strrev($number));
+
+        return $number;
+    }
+
+    public static function pan(string $holder = 'P'): string
+    {
+        do {
+            $digits = self::digits(4);
+        } while ($digits === '0000');
+
+        return self::letters(3).$holder.self::letters(1).$digits.self::letters(1);
+    }
+
+    public static function gstin(?string $pan = null, string $state = '27'): string
+    {
+        $payload = $state.($pan ?? self::pan('C')).(string) mt_rand(1, 9).'Z';
+
+        return $payload.LuhnMod36::checkCharacter($payload);
+    }
+
+    public static function epic(): string
+    {
+        $payload = self::digits(6);
+
+        return self::letters(3).$payload.Luhn::checkCharacter($payload);
+    }
+
+    public static function inMobile(): string
+    {
+        return (string) mt_rand(6, 9).self::digits(9);
+    }
+
+    public static function ifsc(): string
+    {
+        return self::letters(4).'0'.self::digits(6);
+    }
+
+    /**
+     * A Luhn-valid card number with the given prefix and length.
+     */
+    public static function card(string $prefix = '4', int $length = 16): string
+    {
+        $payload = $prefix.self::digits($length - strlen($prefix) - 1);
+
+        return $payload.Luhn::checkCharacter($payload);
+    }
+
+    public static function iban(string $country = 'DE'): string
+    {
+        $bban = self::digits(IbanDetector::LENGTHS[$country] - 4);
+
+        return $country.Mod97::checkDigits($bban.$country).$bban;
+    }
+
+    public static function ssn(): string
+    {
+        do {
+            $area = sprintf('%03d', mt_rand(1, 899));
+        } while ($area === '666');
+
+        return $area.'-'.sprintf('%02d', mt_rand(1, 99)).'-'.sprintf('%04d', mt_rand(1, 9999));
+    }
+
+    public static function itin(): string
+    {
+        $groups = [...range(50, 65), ...range(70, 88), 90, 91, 92, ...range(94, 99)];
+
+        return '9'.self::digits(2).'-'.$groups[array_rand($groups)].'-'.self::digits(4);
+    }
+
+    public static function ein(): string
+    {
+        return EinDetector::PREFIXES[array_rand(EinDetector::PREFIXES)].'-'.self::digits(7);
+    }
+
+    public static function usPhone(): string
+    {
+        return '('.mt_rand(2, 9).mt_rand(2, 9).mt_rand(0, 9).') '.mt_rand(2, 9).mt_rand(2, 9).mt_rand(0, 9).'-'.self::digits(4);
+    }
+
+    public static function deTaxId(): string
+    {
+        do {
+            $pool = range(0, 9);
+            shuffle($pool);
+            $first = array_slice($pool, 0, 9);
+            $first[] = $first[mt_rand(0, 8)];
+            shuffle($first);
+            $payload = implode('', $first);
+        } while ($payload[0] === '0');
+
+        return $payload.Iso7064Mod11_10::checkDigit($payload);
+    }
+
+    public static function deVat(): string
+    {
+        $payload = self::digits(8, leadingNonZero: true);
+
+        return 'DE'.$payload.Iso7064Mod11_10::checkDigit($payload);
+    }
+
+    /**
+     * Change one digit so a checksum no longer matches.
+     */
+    public static function breakCheck(string $value): string
+    {
+        $last = $value[strlen($value) - 1];
+        $replacement = ctype_digit($last) ? (string) (((int) $last + 1) % 10) : ($last === 'A' ? 'B' : 'A');
+
+        return substr($value, 0, -1).$replacement;
+    }
+}

@@ -4,8 +4,17 @@ declare(strict_types=1);
 
 namespace Veil;
 
+use Illuminate\Contracts\Cache\Factory as CacheFactory;
+use Illuminate\Contracts\Container\Container;
+use Illuminate\Contracts\Encryption\StringEncrypter;
+use Illuminate\Contracts\Validation\Factory as ValidationFactory;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
+use Veil\Contracts\Vault;
+use Veil\Exceptions\VeilException;
+use Veil\Rules\VeilRule;
+use Veil\Vault\ArrayVault;
+use Veil\Vault\CacheVault;
 
 final class VeilServiceProvider extends PackageServiceProvider
 {
@@ -13,6 +22,51 @@ final class VeilServiceProvider extends PackageServiceProvider
     {
         $package
             ->name('veil')
-            ->hasConfigFile();
+            ->hasConfigFile()
+            ->hasTranslations();
+    }
+
+    public function packageRegistered(): void
+    {
+        $this->app->singleton(Vault::class, static function (Container $app): Vault {
+            /** @var array{driver?: string, store?: string|null, ttl?: int, prefix?: string, encrypt?: bool} $config */
+            $config = (array) $app->make('config')->get('veil.vault', []);
+            $driver = $config['driver'] ?? 'cache';
+
+            return match ($driver) {
+                'array' => new ArrayVault,
+                'cache' => new CacheVault(
+                    $app->make(CacheFactory::class)->store($config['store'] ?? null),
+                    (int) ($config['ttl'] ?? 3600),
+                    (string) ($config['prefix'] ?? 'veil:'),
+                    ($config['encrypt'] ?? true) ? $app->make(StringEncrypter::class) : null,
+                ),
+                default => throw VeilException::unknownVaultDriver((string) $driver),
+            };
+        });
+
+        $this->app->singleton(Veil::class, static function (Container $app): Veil {
+            /** @var array<string, mixed> $config */
+            $config = (array) $app->make('config')->get('veil', []);
+
+            return new Veil($app->make(Vault::class), $config);
+        });
+    }
+
+    public function packageBooted(): void
+    {
+        $this->callAfterResolving(ValidationFactory::class, static function (ValidationFactory $validator): void {
+            $validator->extend(
+                'veil',
+                static fn (string $attribute, mixed $value, array $parameters): bool => (new VeilRule((string) ($parameters[0] ?? '')))->passes($value),
+                'veil::validation.invalid',
+            );
+
+            $validator->replacer('veil', static fn (string $message, string $attribute, string $rule, array $parameters): string => str_replace(
+                ':type',
+                (new VeilRule((string) ($parameters[0] ?? '')))->label(),
+                $message,
+            ));
+        });
     }
 }
