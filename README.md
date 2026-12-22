@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="art/banner.svg" alt="Veil for Laravel: keep personal data out of your AI prompts" width="640">
+</p>
+
 # Veil for Laravel
 
 Keep personal data out of your AI prompts.

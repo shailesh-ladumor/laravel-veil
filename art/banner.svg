@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 240" role="img" aria-labelledby="t">
+  <title id="t">Veil for Laravel</title>
+  <style>
+    .ink{stroke:#0B0F19}.dot{fill:#FF3D47}.tag{fill:#52525B}.sub{fill:#FF3D47}
+    @media (prefers-color-scheme: dark){.ink{stroke:#FAFAFA}.tag{fill:#A1A1AA}.sub{fill:#FF6B5A}}
+    text{font-family:"Inter","Segoe UI","Helvetica Neue",Helvetica,Arial,sans-serif}
+  </style>
+  <svg x="40" y="36" width="168" height="168" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="vg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF5A3C"/><stop offset="1" stop-color="#FF2D55"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.16"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.04"/></linearGradient>
+    <filter id="blur" filterUnits="userSpaceOnUse" x="0" y="0" width="256" height="256"><feGaussianBlur stdDeviation="9"/></filter>
+    <clipPath id="pane"><rect x="36" y="128" width="184" height="92" rx="22"/></clipPath>
+    <mask id="outside" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256"><rect width="256" height="256" fill="#fff"/><rect x="36" y="128" width="184" height="92" rx="22" fill="#000"/></mask>
+  </defs>
+  <rect x="1" y="1" width="254" height="254" rx="59" fill="#0B0F19" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="2"/>
+  <path id="v" d="M70 62 L128 190 L186 62" fill="none" stroke="url(#vg)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round" mask="url(#outside)"/>
+  <g clip-path="url(#pane)"><path d="M70 62 L128 190 L186 62" fill="none" stroke="url(#vg)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round" filter="url(#blur)" opacity="0.9"/></g>
+  <rect x="36" y="128" width="184" height="92" rx="22" fill="url(#glass)" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="2"/>
+  <path d="M58 129.5 H198" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round"/>
+  </svg>
+  <g transform="translate(240 10) scale(0.8)">
+  <g fill="none" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" class="ink">
+    <path d="M20 96 L48 150 L76 96"/>
+    <path d="M106 123 H162 A28 28 0 1 0 154 143"/>
+    <path d="M200 98 V150"/>
+    <path d="M240 60 V150"/>
+  </g>
+  <circle cx="200" cy="70" r="11" class="dot"/>
+  </g>
+  <text x="462" y="130" class="sub" font-size="32" font-weight="600">for Laravel</text>
+  <text x="250" y="188" class="tag" font-size="26" font-weight="500">Keep personal data out of your AI prompts</text>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Veil" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="vg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF5A3C"/><stop offset="1" stop-color="#FF2D55"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.16"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.04"/></linearGradient>
+    <filter id="blur" filterUnits="userSpaceOnUse" x="0" y="0" width="256" height="256"><feGaussianBlur stdDeviation="9"/></filter>
+    <clipPath id="pane"><rect x="36" y="128" width="184" height="92" rx="22"/></clipPath>
+    <mask id="outside" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256"><rect width="256" height="256" fill="#fff"/><rect x="36" y="128" width="184" height="92" rx="22" fill="#000"/></mask>
+  </defs>
+  <rect x="1" y="1" width="254" height="254" rx="59" fill="#0B0F19" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="2"/>
+  <path id="v" d="M70 62 L128 190 L186 62" fill="none" stroke="url(#vg)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round" mask="url(#outside)"/>
+  <g clip-path="url(#pane)"><path d="M70 62 L128 190 L186 62" fill="none" stroke="url(#vg)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round" filter="url(#blur)" opacity="0.9"/></g>
+  <rect x="36" y="128" width="184" height="92" rx="22" fill="url(#glass)" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="2"/>
+  <path d="M58 129.5 H198" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round"/>
+</svg>

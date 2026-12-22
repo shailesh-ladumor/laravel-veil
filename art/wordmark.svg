@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="veil" viewBox="0 40 260 124">
+  <style>.ink{stroke:#0B0F19}.dot{fill:#FF3D47}@media (prefers-color-scheme: dark){.ink{stroke:#FFFFFF}}</style>
+  <g fill="none" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" class="ink">
+    <path d="M20 96 L48 150 L76 96"/>
+    <path d="M106 123 H162 A28 28 0 1 0 154 143"/>
+    <path d="M200 98 V150"/>
+    <path d="M240 60 V150"/>
+  </g>
+  <circle cx="200" cy="70" r="11" class="dot"/>
+</svg>
