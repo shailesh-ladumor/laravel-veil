@@ -30,6 +30,10 @@ Card schemes recognised: Visa, Mastercard (incl. 2-series), American Express, Di
 | `IN_IFSC` | `AAAA0XXXXXX` | Format | 0.6 / 0.85 | `ABCD0123456` |
 | `IN_MOBILE` | `+91`, `0091`, `91 ` or `0` prefix optional; `98765 43210`, `98765-43210`, `987 654 3210` | 10 digits starting 6–9 | 0.7 / 0.85 (bare 10 digits: 0.5) | `+91 90000 00000` |
 | `IN_VOTER_ID` | `AAA9999999` | Luhn over the digits | context required (1.0) | `GNX4428736` |
+| `IN_PASSPORT` | `A9999999`, `A 9999999` (upper case) | Format only, digits not `0000000` | context required (0.85) | `passport A1234567` |
+| `IN_DRIVING_LICENCE` | `SS RR YYYY NNNNNNN` with optional spaces or dashes: `MH1420110012345`, `MH14 20110012345`, `MH-14-2011-0012345` | Known state code, RTO not `00`, year 1950 to this year, serial not `0000000` | 0.7 / 0.85 | `MH14 20110012345` |
+
+There is no check digit in passport and driving licence numbers, so a passport number is only masked next to a word such as "passport", and only the national licence format is detected (older state-specific formats are not). A vehicle number such as `MH 12 AB 1234` is never taken for a licence.
 
 The masked Aadhaar form `XXXX XXXX 1234` is never detected again. A PAN inside a GSTIN is reported as the GSTIN only. An e-mail address (with a dotted domain) is never reported as a UPI ID.
 
@@ -66,6 +70,8 @@ Matched case-insensitively, as whole words, within about 40 characters before or
 | `IN_IFSC` | ifsc, ifsc code, ifs code, branch code, आईएफएससी |
 | `IN_MOBILE` | mobile, mob, phone, ph, cell, contact, call, whatsapp, sms, tel, मोबाइल, फ़ोन, फोन, संपर्क |
 | `IN_VOTER_ID` | voter, voter id, voter card, epic, epic no, election card, electoral, मतदाता, वोटर, मतदाता पहचान पत्र |
+| `IN_PASSPORT` | passport, passport no, passport number, पासपोर्ट, पासपोर्ट नंबर |
+| `IN_DRIVING_LICENCE` | driving licence, driving license, licence, license, licence no, license no, dl, dl no, dl number, ड्राइविंग लाइसेंस, लाइसेंस |
 | `US_SSN` | ssn, social security, social security number, social security no, ss#, ss #, ssn# |
 | `US_ITIN` | itin, taxpayer identification, individual taxpayer, tin, tax id |
 | `US_EIN` | ein, fein, employer identification, employer id, federal tax id, tax id, tin, irs number |

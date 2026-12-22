@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- India pack: `IN_PASSPORT` (passport number, context word required) and `IN_DRIVING_LICENCE` (national format, state code and year checked), with `veil:in.passport` and `veil:in.driving_licence` validation rules.
+
 ## [0.1.0] - 2026-12-22
 
 ### Added

@@ -5,11 +5,13 @@ declare(strict_types=1);
 use Ladumor\Veil\Checksums\Verhoeff;
 use Ladumor\Veil\Facades\Veil;
 use Ladumor\Veil\Packs\IN\AadhaarDetector;
+use Ladumor\Veil\Packs\IN\DrivingLicenceDetector;
 use Ladumor\Veil\Packs\IN\GstinDetector;
 use Ladumor\Veil\Packs\IN\IfscDetector;
 use Ladumor\Veil\Packs\IN\IndiaPack;
 use Ladumor\Veil\Packs\IN\MobileDetector;
 use Ladumor\Veil\Packs\IN\PanDetector;
+use Ladumor\Veil\Packs\IN\PassportDetector;
 use Ladumor\Veil\Packs\IN\UpiDetector;
 use Ladumor\Veil\Packs\IN\VoterIdDetector;
 use Ladumor\Veil\Tests\Support\Fake;
@@ -21,7 +23,7 @@ it('exposes its code and detectors', function (): void {
 
     expect($pack->code())->toBe('IN')
         ->and(array_map(fn ($d) => $d->type(), $pack->detectors()))
-        ->toBe(['IN_AADHAAR', 'IN_PAN', 'IN_GSTIN', 'IN_UPI', 'IN_IFSC', 'IN_MOBILE', 'IN_VOTER_ID']);
+        ->toBe(['IN_AADHAAR', 'IN_PAN', 'IN_GSTIN', 'IN_UPI', 'IN_IFSC', 'IN_MOBILE', 'IN_VOTER_ID', 'IN_PASSPORT', 'IN_DRIVING_LICENCE']);
 });
 
 describe('IN_AADHAAR', function (): void {
@@ -231,12 +233,95 @@ describe('IN_VOTER_ID', function (): void {
     });
 });
 
+describe('IN_PASSPORT', function (): void {
+    it('needs a context word', function (): void {
+        $passport = Fake::inPassport();
+
+        expect(found("ref {$passport}"))->toBe([])
+            ->and(found("Passport no: {$passport}")['IN_PASSPORT'] ?? [])->toBe([$passport])
+            ->and(found("my passport number is {$passport}.")['IN_PASSPORT'] ?? [])->toBe([$passport])
+            ->and(found("पासपोर्ट {$passport}")['IN_PASSPORT'] ?? [])->toBe([$passport])
+            ->and(detect(new PassportDetector, "passport {$passport}")[0]->confidence)->toBe(0.85);
+    });
+
+    it('accepts a space after the letter', function (): void {
+        $passport = Fake::inPassport();
+        $spaced = $passport[0].' '.substr($passport, 1);
+
+        expect(found("passport {$spaced}")['IN_PASSPORT'] ?? [])->toBe([$spaced]);
+    });
+
+    it('rejects wrong lengths, lowercase, all zeros and longer codes', function (): void {
+        $detector = new PassportDetector;
+
+        expect($detector->isValid('A1234567'))->toBeTrue()
+            ->and($detector->isValid('A123456'))->toBeFalse()
+            ->and($detector->isValid('A12345678'))->toBeFalse()
+            ->and($detector->isValid('a1234567'))->toBeFalse()
+            ->and($detector->isValid('A0000000'))->toBeFalse()
+            ->and(found('passport AB1234567'))->toBe([])
+            ->and(found('passport A1234567B'))->toBe([]);
+    });
+});
+
+describe('IN_DRIVING_LICENCE', function (): void {
+    it('finds licences in the usual formats', function (string $template): void {
+        $dl = Fake::inDrivingLicence();
+        $value = sprintf($template, substr($dl, 0, 2), substr($dl, 2, 2), substr($dl, 4, 4), substr($dl, 8));
+
+        expect(found("My licence is {$value}, thanks")['IN_DRIVING_LICENCE'] ?? [])->toBe([$value]);
+    })->with([
+        'compact' => '%s%s%s%s',
+        'space after RTO' => '%s%s %s%s',
+        'dashed' => '%s-%s-%s-%s',
+        'spaced' => '%s %s %s %s',
+        'dash after state' => '%s-%s%s%s',
+    ]);
+
+    it('scores 0.85 with a context word and 0.7 without', function (): void {
+        $dl = Fake::inDrivingLicence();
+
+        expect(detect(new DrivingLicenceDetector, "DL no {$dl}")[0]->confidence)->toBe(0.85)
+            ->and(detect(new DrivingLicenceDetector, "ड्राइविंग लाइसेंस {$dl}")[0]->confidence)->toBe(0.85)
+            ->and(detect(new DrivingLicenceDetector, "x {$dl}")[0]->confidence)->toBe(0.7);
+    });
+
+    it('accepts every listed state code', function (string $state): void {
+        expect((new DrivingLicenceDetector)->isValid(Fake::inDrivingLicence(state: $state)))->toBeTrue();
+    })->with(DrivingLicenceDetector::STATE_CODES);
+
+    it('rejects unknown states, RTO 00, impossible years, zero serials and wrong lengths', function (): void {
+        $detector = new DrivingLicenceDetector;
+        $nextYear = (int) date('Y') + 1;
+
+        expect($detector->isValid('MH1420110012345'))->toBeTrue()
+            ->and($detector->isValid('MH-14-2011-0012345'))->toBeTrue()
+            ->and($detector->isValid('XX1420110012345'))->toBeFalse()
+            ->and($detector->isValid('BH1420110012345'))->toBeFalse()
+            ->and($detector->isValid('MH0020110012345'))->toBeFalse()
+            ->and($detector->isValid('MH1419490012345'))->toBeFalse()
+            ->and($detector->isValid("MH14{$nextYear}0012345"))->toBeFalse()
+            ->and($detector->isValid('MH1420110000000'))->toBeFalse()
+            ->and($detector->isValid('MH142011001234'))->toBeFalse()
+            ->and($detector->isValid('MH14201100123456'))->toBeFalse()
+            ->and($detector->isValid('mh1420110012345'))->toBeFalse()
+            ->and(found('MH1420110012345678'))->toBe([]);
+    });
+
+    it('does not take a vehicle number for a licence', function (): void {
+        expect(found('Car MH 12 AB 1234'))->toBe([]);
+    });
+});
+
 it('masks a mixed Indian message', function (): void {
     $pan = Fake::pan();
     $aadhaar = Fake::aadhaar();
     $gstin = Fake::gstin();
 
-    $result = Veil::mask("PAN {$pan}, Aadhaar {$aadhaar}, GSTIN {$gstin}, mail a@b.com", vault: 'in');
+    $passport = Fake::inPassport();
+    $dl = Fake::inDrivingLicence();
 
-    expect($result->text)->toBe('PAN <IN_PAN_1>, Aadhaar <IN_AADHAAR_1>, GSTIN <IN_GSTIN_1>, mail <EMAIL_1>');
+    $result = Veil::mask("PAN {$pan}, Aadhaar {$aadhaar}, GSTIN {$gstin}, passport {$passport}, DL {$dl}, mail a@b.com", vault: 'in');
+
+    expect($result->text)->toBe('PAN <IN_PAN_1>, Aadhaar <IN_AADHAAR_1>, GSTIN <IN_GSTIN_1>, passport <IN_PASSPORT_1>, DL <IN_DRIVING_LICENCE_1>, mail <EMAIL_1>');
 });

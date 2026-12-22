@@ -34,3 +34,6 @@ auth.json
 /build
 composer.lock
 /coverage
+
+# Editors
+/.idea

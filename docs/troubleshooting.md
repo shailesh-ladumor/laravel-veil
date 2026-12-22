@@ -14,7 +14,7 @@ php artisan tinker
 ## A value was not masked
 
 1. **Is its country enabled?** Check `countries` in `config/veil.php`. E-mail, cards and IBANs are global.
-2. **Is it a supported type?** Names, street addresses, dates of birth and passport numbers are not detected in v0.1. See [Supported identifiers](identifiers.md).
+2. **Is it a supported type?** Names, street addresses and dates of birth are not detected. Indian passport numbers need a word such as "passport" nearby, and only the national driving licence format is detected. See [Supported identifiers](identifiers.md).
 3. **Does the check digit pass?** Typos make a number invalid, and Veil only masks valid ones. Test it: `Veil::isValid('IN_AADHAAR', '…')`.
 4. **Is the score too low?** Some types need a context word, and bare 10-digit phone numbers score 0.5. Add the words your users actually write:
 

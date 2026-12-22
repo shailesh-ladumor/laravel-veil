@@ -78,6 +78,16 @@ final class Fake
         return self::letters(3).$payload.Luhn::checkCharacter($payload);
     }
 
+    public static function inPassport(): string
+    {
+        return self::letters(1).self::digits(7, leadingNonZero: true);
+    }
+
+    public static function inDrivingLicence(string $state = 'MH', int $year = 2011): string
+    {
+        return $state.sprintf('%02d', mt_rand(1, 99)).$year.self::digits(7, leadingNonZero: true);
+    }
+
     public static function inMobile(): string
     {
         return (string) mt_rand(6, 9).self::digits(9);

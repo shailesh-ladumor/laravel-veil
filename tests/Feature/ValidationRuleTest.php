@@ -22,6 +22,8 @@ it('validates with the string rule', function (string $rule, string $valid, stri
         ->and(Validator::make(['v' => $invalid], ['v' => "veil:{$rule}"])->passes())->toBeFalse();
 })->with([
     'pan' => ['in.pan', 'ABCPE1234F', 'ABCDE1234F'],
+    'passport' => ['in.passport', 'A1234567', 'A123456'],
+    'driving licence' => ['in.driving_licence', 'MH14 20110012345', 'XX14 20110012345'],
     'aadhaar' => fn () => ['in.aadhaar', $v = generated('23456789012', Verhoeff::checkDigit('23456789012')), Fake::breakCheck($v)],
     'gstin' => fn () => ['in.gstin', $v = generated('27ABCPE1234F1Z', LuhnMod36::checkCharacter('27ABCPE1234F1Z')), Fake::breakCheck($v)],
     'de vat' => fn () => ['de.vat', $v = 'DE'.generated('12345678', Iso7064Mod11_10::checkDigit('12345678')), Fake::breakCheck($v)],
@@ -43,9 +45,10 @@ it('works with packs that are not enabled', function (): void {
 });
 
 it('has a translated message with the type label', function (): void {
-    $validator = Validator::make(['pan' => 'nope', 'x' => 'nope'], ['pan' => 'veil:in.pan', 'x' => 'veil:xx.unknown']);
+    $validator = Validator::make(['pan' => 'nope', 'dl' => 'nope', 'x' => 'nope'], ['pan' => 'veil:in.pan', 'dl' => 'veil:in.driving_licence', 'x' => 'veil:xx.unknown']);
 
     expect($validator->errors()->first('pan'))->toBe('The pan field must be a valid PAN.')
+        ->and($validator->errors()->first('dl'))->toBe('The dl field must be a valid driving licence number.')
         ->and($validator->errors()->first('x'))->toBe('The x field must be a valid XX_UNKNOWN.');
 
     app()->setLocale('de');

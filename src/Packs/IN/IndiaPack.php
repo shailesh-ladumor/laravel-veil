@@ -23,6 +23,8 @@ final class IndiaPack implements CountryPack
             new IfscDetector,
             new MobileDetector,
             new VoterIdDetector,
+            new PassportDetector,
+            new DrivingLicenceDetector,
         ];
     }
 }

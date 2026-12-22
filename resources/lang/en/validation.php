@@ -17,6 +17,8 @@ return [
         'IN_IFSC' => 'IFSC code',
         'IN_MOBILE' => 'Indian mobile number',
         'IN_VOTER_ID' => 'voter ID (EPIC) number',
+        'IN_PASSPORT' => 'passport number',
+        'IN_DRIVING_LICENCE' => 'driving licence number',
         'US_SSN' => 'Social Security number',
         'US_ITIN' => 'ITIN',
         'US_EIN' => 'EIN',

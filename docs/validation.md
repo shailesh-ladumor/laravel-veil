@@ -9,22 +9,25 @@ The rule is `veil:` followed by the type, written either way:
 | Written as | Type |
 |---|---|
 | `veil:in.pan` | `IN_PAN` |
+| `veil:in.driving_licence` | `IN_DRIVING_LICENCE` |
 | `veil:de.tax_id` or `veil:de.tax-id` | `DE_TAX_ID` |
 | `veil:iban` | `IBAN` |
 | `veil:IN_GSTIN` | `IN_GSTIN` |
 
 ```php
 $request->validate([
-    'pan'     => ['required', 'veil:in.pan'],
-    'aadhaar' => ['required', 'veil:in.aadhaar'],
-    'gstin'   => ['nullable', 'veil:in.gstin'],
-    'ifsc'    => ['required', 'veil:in.ifsc'],
-    'ssn'     => ['required', 'veil:us.ssn'],
-    'ein'     => ['nullable', 'veil:us.ein'],
-    'tax_id'  => ['required', 'veil:de.tax_id'],
-    'vat_id'  => ['nullable', 'veil:de.vat'],
-    'iban'    => ['required', 'veil:iban'],
-    'card'    => ['required', 'veil:credit_card'],
+    'pan'      => ['required', 'veil:in.pan'],
+    'aadhaar'  => ['required', 'veil:in.aadhaar'],
+    'gstin'    => ['nullable', 'veil:in.gstin'],
+    'ifsc'     => ['required', 'veil:in.ifsc'],
+    'dl'       => ['nullable', 'veil:in.driving_licence'],
+    'passport' => ['nullable', 'veil:in.passport'],
+    'ssn'      => ['required', 'veil:us.ssn'],
+    'ein'      => ['nullable', 'veil:us.ein'],
+    'tax_id'   => ['required', 'veil:de.tax_id'],
+    'vat_id'   => ['nullable', 'veil:de.vat'],
+    'iban'     => ['required', 'veil:iban'],
+    'card'     => ['required', 'veil:credit_card'],
 ]);
 ```
 
