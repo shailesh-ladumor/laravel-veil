@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-12-21
+## [0.1.0] - 2026-12-22
 
 ### Added
 
@@ -23,4 +23,5 @@ All notable changes to this project are documented here. The format follows [Kee
 - `VEIL_VAULT_DRIVER` and `VEIL_VAULT_STORE` environment variables.
 - Documentation in `docs/`: installation, usage, Laravel AI SDK, logging, validation, configuration, identifiers, troubleshooting.
 
+[Unreleased]: https://github.com/shailesh-ladumor/laravel-veil/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/shailesh-ladumor/laravel-veil/releases/tag/v0.1.0
