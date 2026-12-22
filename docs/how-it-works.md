@@ -1,0 +1,30 @@
+# How it works
+
+## The pipeline
+
+1. **Candidates.** Each detector runs a strict regular expression, allowing the separators people really use.
+2. **Validation.** Candidates are normalised and checked: check digits, prefix tables, length tables.
+3. **Confidence.** A passed checksum scores 0.95 (1.0 with a context word such as "PAN", "SSN", "Steuer-ID" or "आधार" nearby). A format-only match scores 0.5–0.7, or 0.85 with a context word. Some types require a context word. Findings below `min_confidence` (0.6) are dropped, so a bare 10-digit order number is not taken for a phone number.
+4. **Overlaps.** The longer span wins, then the higher score: a GSTIN beats the PAN inside it.
+5. **Replacement.** In `tokenize` mode each value gets a placeholder, stored in the vault; `unmask()` reverses it.
+
+Everything runs offline: no network calls, no LLM calls, no ML model. Every checksum is ported from [python-stdnum](https://github.com/arthurdejong/python-stdnum) or the official specification, with the source cited in the code.
+
+## Compliance
+
+Veil *helps* you meet data-minimisation duties under laws such as the GDPR, India's DPDP Act, Brazil's LGPD and the CCPA. It does **not** by itself make an application compliant. Detection is pattern-based: it will miss some data (names and street addresses, for example) and can occasionally flag a harmless number. Treat it as one layer of defence, alongside contracts with your AI provider, access control, retention rules and a review of what you send.
+
+## Limitations
+
+- **Structured identifiers only.** Names, street addresses, dates of birth and free-form personal data are not detected in v0.1.
+- **Text only.** Attachments, images and files sent to a model are not scanned.
+- **Pattern-based.** Unusual formatting (a lower-case PAN, mixed separators) is missed, and a harmless number can match. Tune with `min_confidence`, `disabled_types` and `context_words`; see [troubleshooting](troubleshooting.md).
+- **Streaming.** Streamed text deltas contain placeholders; only the final response can be restored.
+- **Concurrency.** The cache vault does a read-modify-write per new value. Two requests adding *new* values to the *same* vault at the same instant can race.
+- **Offsets.** `Finding::$start` and `$end` are byte offsets into the UTF-8 string.
+
+## Roadmap
+
+- **v0.2:** Brazil (CPF, CNPJ, PIX), Indonesia (NIK, NPWP), United Kingdom (NINO, UTR, sort code).
+- **v0.3:** France (NIR, SIREN/SIRET), Netherlands (BSN, KvK), Turkey (TC Kimlik, VKN), Australia (TFN, ABN, Medicare).
+- **Later:** streaming unmask for placeholders split across chunks, optional names/addresses via a pluggable NER or LLM detector, a Laravel Pulse card, a Filament plugin.

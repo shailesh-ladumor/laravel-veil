@@ -12,6 +12,7 @@ Veil keeps personal data out of AI prompts: it finds identifiers in text, swaps 
 | [Configuration](configuration.md) | Every config key explained |
 | [Supported identifiers](identifiers.md) | Every type, the formats it accepts, and how it is checked |
 | [Tuning and troubleshooting](troubleshooting.md) | Why something was (not) masked, and what to change |
+| [How it works](how-it-works.md) | The detection pipeline, compliance note, limitations, roadmap |
 | [Adding a country](../CONTRIBUTING.md#add-a-country-pack) | Write your own country pack |
 
 All examples use made-up values. Never paste real personal data into issues, tests or examples.
