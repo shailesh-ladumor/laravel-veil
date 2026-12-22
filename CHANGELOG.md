@@ -18,5 +18,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Redacting replacement for laravel/ai's conversation title agent.
 - Monolog processor and log channel tap.
 - `veil:{type}` validation rule and `VeilRule` object, with English and German messages.
+- `VEIL_VAULT_DRIVER` and `VEIL_VAULT_STORE` environment variables.
+- Documentation in `docs/`: installation, usage, Laravel AI SDK, logging, validation, configuration, identifiers, troubleshooting.
 
 [0.1.0]: https://github.com/shailesh-ladumor/laravel-veil/releases/tag/v0.1.0

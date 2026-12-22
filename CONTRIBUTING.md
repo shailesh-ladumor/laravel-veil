@@ -71,7 +71,7 @@ In `config/veil.php`:
 
 Users enable it with `'countries' => ['BR']`. At runtime: `Veil::extend('BR', BrazilPack::class)`.
 
-Also add a label per type to `resources/lang/en/validation.php`, a row per type to the README table, and a line to the CHANGELOG.
+Also add a label per type to `resources/lang/en/validation.php`, your types to the README table and to `docs/identifiers.md` (with a generated example value, checked in `tests/Feature/DocsExamplesTest.php`), and a line to the CHANGELOG.
 
 ### 5. Test it
 

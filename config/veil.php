@@ -107,8 +107,8 @@ return [
     */
 
     'vault' => [
-        'driver' => 'cache',
-        'store' => null,
+        'driver' => env('VEIL_VAULT_DRIVER', 'cache'),
+        'store' => env('VEIL_VAULT_STORE'),
         'ttl' => 3600,
         'prefix' => 'veil:',
         'encrypt' => true,

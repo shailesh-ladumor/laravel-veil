@@ -1,0 +1,79 @@
+# Supported identifiers
+
+How to read the tables:
+
+- **Accepted forms**: the formats found in text. Separators shown are the ones allowed.
+- **Score**: confidence without / with a context word nearby (see [Configuration](configuration.md#min_confidence)). "context required" means nothing is reported without a context word.
+- **Example**: made-up values that pass the checks. Use them in your own tests.
+
+Every check digit algorithm is ported from [python-stdnum](https://github.com/arthurdejong/python-stdnum) or the official specification; the source is cited in each detector's code.
+
+## Global
+
+| Type | Accepted forms | Check | Score | Example |
+|---|---|---|---|---|
+| `EMAIL` | `name@domain.tld` | Pragmatic RFC 5322 pattern, length limits | 0.95 | `jane.doe@example.com` |
+| `CREDIT_CARD` | 12–19 digits; groups split by spaces or dashes | Luhn, known IIN ranges and lengths | 0.95 / 1.0 | `4111 1111 1111 1111` |
+| `IBAN` | Country, check digits, BBAN; compact or in groups of 4 | Length per country (SWIFT registry), ISO 7064 Mod 97-10 | 0.95 / 1.0 | `DE28 6910 3889 0340 7816 97` |
+| `IP_ADDRESS` (off by default) | IPv4, IPv6 | `filter_var` | 0.7 / 0.85 | `192.0.2.44` |
+
+Card schemes recognised: Visa, Mastercard (incl. 2-series), American Express, Discover, JCB, Diners Club, UnionPay, RuPay, Mir, Maestro.
+
+## India (`IN`)
+
+| Type | Accepted forms | Check | Score | Example |
+|---|---|---|---|---|
+| `IN_AADHAAR` | `XXXXXXXXXXXX`, `XXXX XXXX XXXX`, `XXXX-XXXX-XXXX` | 12 digits, first 2–9, not a palindrome, Verhoeff | 0.95 / 1.0 | `3486 1770 0978` |
+| `IN_PAN` | `AAAAA9999A` (upper case) | 4th letter is a holder type (A B C F G H J K L P T), digits not `0000` | 0.7 / 0.85 | `ABCPE1234F` |
+| `IN_GSTIN` | 15 characters | State code, embedded valid PAN, `Z` in position 14, Luhn mod 36 | 0.95 / 1.0 | `27ABCPE1234F6Z6` |
+| `IN_UPI` | `handle@psp` | Known PSP handle (okhdfcbank, ybl, paytm, upi, …) **or** a context word | 0.9 / 0.85 | `ravi.k@okhdfcbank` |
+| `IN_IFSC` | `AAAA0XXXXXX` | Format | 0.6 / 0.85 | `ABCD0123456` |
+| `IN_MOBILE` | `+91`, `0091`, `91 ` or `0` prefix optional; `98765 43210`, `98765-43210`, `987 654 3210` | 10 digits starting 6–9 | 0.7 / 0.85 (bare 10 digits: 0.5) | `+91 90000 00000` |
+| `IN_VOTER_ID` | `AAA9999999` | Luhn over the digits | context required (1.0) | `GNX4428736` |
+
+The masked Aadhaar form `XXXX XXXX 1234` is never detected again. A PAN inside a GSTIN is reported as the GSTIN only. An e-mail address (with a dotted domain) is never reported as a UPI ID.
+
+## United States (`US`)
+
+| Type | Accepted forms | Check | Score | Example |
+|---|---|---|---|---|
+| `US_SSN` | `AAA-GG-SSSS`; `AAA GG SSSS` or 9 digits need context | Area not 000, 666 or 9xx; group not 00; serial not 0000; known sample numbers rejected | 0.7 / 0.85 | `123-45-6789` |
+| `US_ITIN` | `9XX-GG-XXXX`; without dashes needs context | Group 50–65, 70–88, 90–92 or 94–99 (IRS); advertising block 987-65-432x rejected | 0.7 / 0.85 | `919-59-2169` |
+| `US_EIN` | `NN-NNNNNNN` or 9 digits | Prefix assigned by the IRS | context required (0.85) | `06-8978843` |
+| `US_PHONE` | `(415) 555-0132`, `415-555-0132`, `415.555.0132`, `+1 415 555 0132`, `+14155550132` | NANP: area code and exchange start 2–9, not N11 | 0.7 / 0.85 (bare 10 digits: 0.5) | `(415) 555-0132` |
+
+## Germany (`DE`)
+
+| Type | Accepted forms | Check | Score | Example |
+|---|---|---|---|---|
+| `DE_TAX_ID` | 11 digits; `NN NNN NNN NNN` or `/` groups | First digit not 0; in the first 10 digits exactly one digit appears 2 or 3 times; ISO 7064 Mod 11,10 | 0.95 / 1.0 | `88735496204` |
+| `DE_VAT` | `DE` + 9 digits; `DE 741 815 917` | First digit not 0, ISO 7064 Mod 11,10 | 0.95 / 1.0 | `DE741815917` |
+| `DE_PHONE` | `+49 30 12345678`, `+49 (0)30 1234567`, `0049 …`, `0151 23456789`, `030/1234567` | National number of 6–11 digits | 0.7 for +49 or mobile (015x–017x) / 0.85; other national numbers 0.5 | `+49 151 23456789` |
+
+## Default context words
+
+Matched case-insensitively, as whole words, within about 40 characters before or after a value. Override per type with [`context_words`](configuration.md#context_words).
+
+| Type | Words |
+|---|---|
+| `CREDIT_CARD` | card, credit card, debit card, card number, cc, visa, mastercard, amex, rupay, kreditkarte, karte, कार्ड |
+| `IBAN` | iban, account, bank account, konto, kontonummer, bankverbindung, खाता |
+| `IP_ADDRESS` | ip, ip address, ipv4, ipv6, IP-Adresse, host, client |
+| `IN_AADHAAR` | aadhaar, aadhar, adhaar, uidai, uid, आधार, ஆதார், ఆధార్, আধার, આધાર |
+| `IN_PAN` | pan, pan card, pan no, permanent account number, income tax, पैन, पैन कार्ड, स्थायी खाता संख्या |
+| `IN_GSTIN` | gst, gstin, gst no, gst number, gstn, जीएसटी |
+| `IN_UPI` | upi, upi id, vpa, gpay, google pay, phonepe, paytm, bhim, यूपीआई |
+| `IN_IFSC` | ifsc, ifsc code, ifs code, branch code, आईएफएससी |
+| `IN_MOBILE` | mobile, mob, phone, ph, cell, contact, call, whatsapp, sms, tel, मोबाइल, फ़ोन, फोन, संपर्क |
+| `IN_VOTER_ID` | voter, voter id, voter card, epic, epic no, election card, electoral, मतदाता, वोटर, मतदाता पहचान पत्र |
+| `US_SSN` | ssn, social security, social security number, social security no, ss#, ss #, ssn# |
+| `US_ITIN` | itin, taxpayer identification, individual taxpayer, tin, tax id |
+| `US_EIN` | ein, fein, employer identification, employer id, federal tax id, tax id, tin, irs number |
+| `US_PHONE` | phone, tel, telephone, cell, mobile, call, text, sms, fax, contact, ph |
+| `DE_TAX_ID` | steuer-id, steuerid, steuer-idnr, steuer id, idnr, steueridentifikationsnummer, identifikationsnummer, steuerliche identifikationsnummer, tax id, tin |
+| `DE_VAT` | ust-idnr, ust-id, ustid, ust id, umsatzsteuer-identifikationsnummer, umsatzsteuer, vat, vat id, vat number |
+| `DE_PHONE` | telefon, tel, tel., telefonnummer, rufnummer, handy, mobil, mobilnummer, fax, phone, mobile, call, kontakt, erreichbar |
+
+## When findings overlap
+
+The longer value wins; on equal length the higher score wins. So a GSTIN beats the PAN inside it, an IBAN beats the digit runs inside it, and a card number beats any phone-like digits inside it.

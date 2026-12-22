@@ -8,3 +8,5 @@ parameters:
         - config
     tmpDir: build/phpstan
     treatPhpDocTypesAsCertain: false
+    configDirectories:
+        - config
