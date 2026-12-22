@@ -6,3 +6,4 @@
 /phpstan.neon.dist  export-ignore
 /pint.json          export-ignore
 /veil-claude-code-prompt.md export-ignore
+/bin                export-ignore

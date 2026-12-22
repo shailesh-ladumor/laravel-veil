@@ -157,6 +157,33 @@ final class NationalIdDetector extends RegexDetector
 }
 ```
 
+## Commit messages
+
+Use [Conventional Commits](https://www.conventionalcommits.org/): `feat(in): add Aadhaar VID detector`, `fix(de): …`, `docs: …`. The release script builds the changelog from them:
+
+| Type | Changelog section |
+|---|---|
+| `feat` | Added |
+| `fix` | Fixed |
+| `perf`, `refactor`, `revert` | Changed |
+| `docs` | Documentation |
+| `!` after the type, or a `BREAKING CHANGE:` line in the body | Breaking changes |
+| `chore`, `ci`, `test`, `style`, `build` | not listed |
+
+## Releasing (maintainers)
+
+```bash
+composer release
+```
+
+That is all. It works out the next version from the commits since the last release (`!` or `BREAKING CHANGE` → major, minor while on 0.x; `feat` → minor; anything else → patch), runs the tests, PHPStan and Pint, writes the `CHANGELOG.md` entry, commits `chore(release): vX.Y.Z`, tags `vX.Y.Z` and pushes both. The [release workflow](.github/workflows/release.yml) then creates the GitHub release from that CHANGELOG section, and Packagist picks up the tag.
+
+- `composer release -- --dry-run` shows the version and notes without changing anything.
+- `composer release minor` (or `major`, `patch`, `1.0.0`, `1.0.0-beta.1`) picks the version yourself.
+- Entries written by hand under `## [Unreleased]` are used instead of the generated ones.
+
+Commit your work first and release from `main`/`master`; the command stops with a clear message otherwise.
+
 ## Pull requests
 
 - One pack or one change per pull request.

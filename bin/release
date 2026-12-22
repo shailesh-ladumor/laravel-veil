@@ -1,0 +1,369 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/*
+ * One-command release:   composer release
+ *
+ * Works out the next version from the commits since the last release, writes the
+ * CHANGELOG entry, commits it, tags it and pushes both. GitHub Actions then creates
+ * the GitHub release (.github/workflows/release.yml) and Packagist picks up the tag.
+ *
+ *   composer release                 next version from the commits
+ *   composer release minor           force a bump: major, minor or patch
+ *   composer release 1.0.0           an exact version (also 1.0.0-beta.1)
+ *   composer release -- --dry-run    show what would happen, change nothing
+ *   composer release -- --skip-checks  skip composer test / analyse / format-check
+ *
+ * Next version: "!" or "BREAKING CHANGE" -> major (minor while on 0.x), feat -> minor,
+ * anything else -> patch. The first release uses the top version in CHANGELOG.md, else 0.1.0.
+ *
+ * Release notes: an existing "## [X.Y.Z]" section, else "## [Unreleased]", else the commits
+ * (feat -> Added, fix -> Fixed, perf/refactor/revert -> Changed, docs -> Documentation;
+ * chore/ci/test/style/build are left out).
+ */
+
+const CHANGELOG = 'CHANGELOG.md';
+
+chdir(dirname(__DIR__));
+
+$args = array_slice($argv, 1);
+$flag = static fn (string ...$names): bool => array_intersect($names, $args) !== [];
+
+if ($flag('--help', '-h')) {
+    $help = (string) file_get_contents(__FILE__);
+    preg_match('#/\*\n(.*?)\*/#s', $help, $m);
+    echo preg_replace('/^ \* ?/m', '', $m[1] ?? '');
+    exit(0);
+}
+
+$requested = ltrim((string) current(array_filter($args, static fn (string $a): bool => ! str_starts_with($a, '-'))), 'v');
+$dryRun = $flag('--dry-run');
+$today = date('Y-m-d');
+
+// ---------------------------------------------------------------- preflight
+
+$branch = git('symbolic-ref --short HEAD');
+
+if (! in_array($branch, ['main', 'master'], true)) {
+    fail("Release from main or master; you are on [{$branch}].");
+}
+
+if (git('status --porcelain --untracked-files=no') !== '') {
+    fail("Commit your changes first, then run composer release again.\n".git('status --short --untracked-files=no'));
+}
+
+if (! commandOk('git fetch -q --tags --force origin')) {
+    fail('Could not reach origin (git fetch failed). Check your network or the remote.');
+}
+
+if (gitOk('rev-parse -q --verify '.escapeshellarg("refs/remotes/origin/{$branch}"))
+    && (int) git("rev-list --count HEAD..origin/{$branch}") > 0) {
+    fail("origin/{$branch} has commits you do not have: git pull first.");
+}
+
+// The last release is the newest version tag on origin; tags only on this machine do not count.
+$remoteTags = array_map(
+    static fn (string $line): string => substr($line, (int) strrpos($line, '/') + 1),
+    array_filter(explode("\n", git('ls-remote --tags --refs origin'))),
+);
+$remoteTags = array_values(array_filter($remoteTags, static fn (string $t): bool => preg_match('/^v\d+\.\d+\.\d+/', $t) === 1));
+usort($remoteTags, static fn (string $a, string $b): int => version_compare(ltrim($b, 'v'), ltrim($a, 'v')));
+$previous = $remoteTags[0] ?? null;
+
+$changelog = is_file(CHANGELOG) ? (string) file_get_contents(CHANGELOG) : "# Changelog\n\n";
+$version = nextVersion($requested, $previous, $changelog);
+$tag = "v{$version}";
+
+if (preg_match('/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/', $version) !== 1) {
+    fail("Version must be major, minor, patch, or look like 1.2.3 / 1.2.3-beta.1; got [{$requested}].");
+}
+
+if (in_array($tag, $remoteTags, true)) {
+    fail("{$tag} is already released on origin.");
+}
+
+if ($previous !== null && version_compare($version, ltrim($previous, 'v'), '<=')) {
+    fail("{$tag} is not newer than the last release {$previous}.");
+}
+
+$repoUrl = repositoryUrl();
+
+// ---------------------------------------------------------------- notes
+
+[$changelog, $notes, $source] = prepareChangelog($changelog, $version, $today, $previous, $repoUrl);
+
+if (trim($notes) === '') {
+    fail('Nothing to release: no Unreleased entries and no feat/fix/perf/refactor/docs commits since '.($previous ?? 'the first commit').'.');
+}
+
+$changelog = updateLinks($changelog, $version, $previous, $repoUrl);
+
+echo "\n\033[1mRelease {$tag}\033[0m".($previous !== null ? " (after {$previous})" : '')."  notes from {$source}\n\n{$notes}\n";
+
+if ($dryRun) {
+    echo "\nDry run: nothing was changed. Run without --dry-run to release.\n";
+    exit(0);
+}
+
+// ---------------------------------------------------------------- release
+
+if (! $flag('--skip-checks')) {
+    foreach (['test', 'analyse', 'format-check'] as $script) {
+        step("composer {$script}");
+        run('composer '.$script);
+    }
+}
+
+step("Commit CHANGELOG and tag {$tag}");
+file_put_contents(CHANGELOG, $changelog);
+run('git add '.CHANGELOG);
+
+if (! commandOk('git diff --cached --quiet')) {
+    run('git commit -q -m '.escapeshellarg("chore(release): {$tag}"));
+}
+
+if (gitOk('rev-parse -q --verify '.escapeshellarg("refs/tags/{$tag}"))) {
+    run('git tag -d '.escapeshellarg($tag).' >/dev/null'); // left over from an earlier, unpushed attempt
+}
+
+$notesFile = (string) tempnam(sys_get_temp_dir(), 'veil-release-');
+file_put_contents($notesFile, "{$tag}\n\n{$notes}\n");
+run('git tag -a --cleanup=verbatim '.escapeshellarg($tag).' -F '.escapeshellarg($notesFile));
+@unlink($notesFile);
+
+step("Push {$branch} and {$tag}");
+run('git push -q origin '.escapeshellarg($branch));
+run('git push -q origin '.escapeshellarg($tag));
+
+echo "\n\033[32mReleased {$tag}.\033[0m".($repoUrl !== null ? " GitHub release: {$repoUrl}/releases/tag/{$tag}" : '')."\n";
+
+// ---------------------------------------------------------------- helpers
+
+/**
+ * @return array{0: string, 1: string, 2: string} [changelog, notes, source]
+ */
+function prepareChangelog(string $changelog, string $version, string $today, ?string $previous, ?string $repoUrl): array
+{
+    $quoted = preg_quote($version, '/');
+
+    // 1. The section already exists (written by hand): use it, set today's date.
+    if (preg_match('/^## \['.$quoted.'\][^\n]*\n(.*?)(?=^## \[|^\[[^\]]+\]: |\z)/ms', $changelog, $m) === 1) {
+        $changelog = (string) preg_replace('/^## \['.$quoted.'\][^\n]*$/m', "## [{$version}] - {$today}", $changelog, 1);
+        $changelog = ensureUnreleased($changelog);
+
+        return [$changelog, trim($m[1]), 'the existing CHANGELOG section'];
+    }
+
+    $changelog = ensureUnreleased($changelog);
+    preg_match('/^## \[Unreleased\][^\n]*\n(.*?)(?=^## \[|^\[[^\]]+\]: |\z)/ms', $changelog, $m);
+    $unreleased = trim($m[1] ?? '');
+
+    // 2. Curated "Unreleased" entries, or 3. generated from commits.
+    [$notes, $source] = $unreleased !== ''
+        ? [$unreleased, 'the Unreleased section']
+        : [notesFromCommits($previous, $repoUrl), 'commits since '.($previous ?? 'the first commit')];
+
+    $section = "## [Unreleased]\n\n## [{$version}] - {$today}\n\n{$notes}\n\n";
+    $changelog = (string) preg_replace('/^## \[Unreleased\][^\n]*\n.*?(?=^## \[(?!Unreleased)|^\[[^\]]+\]: |\z)/ms', addcslashes($section, '\\$'), $changelog, 1);
+
+    return [$changelog, $notes, $source];
+}
+
+function ensureUnreleased(string $changelog): string
+{
+    if (preg_match('/^## \[Unreleased\]/m', $changelog) === 1) {
+        return $changelog;
+    }
+
+    if (preg_match('/^## \[/m', $changelog, $m, PREG_OFFSET_MATCH) === 1) {
+        return substr_replace($changelog, "## [Unreleased]\n\n", $m[0][1], 0);
+    }
+
+    return rtrim($changelog)."\n\n## [Unreleased]\n";
+}
+
+function notesFromCommits(?string $previous, ?string $repoUrl): string
+{
+    $range = $previous !== null ? escapeshellarg("{$previous}..HEAD") : 'HEAD';
+    $log = git("log {$range} --no-merges --reverse --format=%H%x1f%s%x1f%b%x1e");
+
+    $sections = ['Breaking changes' => [], 'Added' => [], 'Fixed' => [], 'Changed' => [], 'Documentation' => [], 'Other' => []];
+    $types = ['feat' => 'Added', 'fix' => 'Fixed', 'perf' => 'Changed', 'refactor' => 'Changed', 'revert' => 'Changed', 'docs' => 'Documentation'];
+    $skip = ['chore', 'ci', 'test', 'tests', 'style', 'build'];
+
+    foreach (array_filter(array_map('trim', explode("\x1e", $log))) as $record) {
+        [$hash, $subject, $body] = array_pad(explode("\x1f", $record), 3, '');
+        $link = $repoUrl !== null ? ' (['.substr($hash, 0, 7)."]({$repoUrl}/commit/{$hash}))" : '';
+
+        if (preg_match('/^(\w+)(?:\(([^)]+)\))?(!)?:\s*(.+)$/', $subject, $m) !== 1) {
+            $sections['Other'][] = '- '.ucfirst($subject).$link;
+
+            continue;
+        }
+
+        [, $type, $scope, $bang, $description] = $m;
+        $type = strtolower($type);
+        $entry = '- '.($scope !== '' ? "**{$scope}:** " : '').ucfirst($description).$link;
+        $breaking = $bang === '!' || preg_match('/^\s*BREAKING[ -]CHANGE:/m', $body) === 1;
+
+        if ($breaking) {
+            $sections['Breaking changes'][] = $entry;
+        }
+
+        if (in_array($type, $skip, true) || (! isset($types[$type]) && ! $breaking)) {
+            continue;
+        }
+
+        if (isset($types[$type]) && ! $breaking) {
+            $sections[$types[$type]][] = $entry;
+        }
+    }
+
+    $out = [];
+
+    foreach ($sections as $title => $entries) {
+        if ($entries !== []) {
+            $out[] = "### {$title}\n\n".implode("\n", $entries);
+        }
+    }
+
+    return implode("\n\n", $out);
+}
+
+function updateLinks(string $changelog, string $version, ?string $previous, ?string $repoUrl): string
+{
+    if ($repoUrl === null) {
+        return $changelog;
+    }
+
+    $links = [
+        'Unreleased' => "{$repoUrl}/compare/v{$version}...HEAD",
+        $version => $previous !== null ? "{$repoUrl}/compare/{$previous}...v{$version}" : "{$repoUrl}/releases/tag/v{$version}",
+    ];
+
+    foreach ($links as $key => $url) {
+        $line = "[{$key}]: {$url}";
+        $pattern = '/^\['.preg_quote($key, '/').'\]: .*$/m';
+
+        $changelog = preg_match($pattern, $changelog) === 1
+            ? (string) preg_replace($pattern, addcslashes($line, '\\$'), $changelog, 1)
+            : rtrim($changelog)."\n".($key === 'Unreleased' ? "\n" : '').$line."\n";
+    }
+
+    // Keep the reference links together: Unreleased first, then newest version first.
+    preg_match_all('/^\[([^\]]+)\]: .*$/m', $changelog, $all, PREG_SET_ORDER);
+    $body = rtrim((string) preg_replace('/^\[[^\]]+\]: .*\n?/m', '', $changelog));
+    usort($all, static fn (array $a, array $b): int => match (true) {
+        $a[1] === 'Unreleased' => -1,
+        $b[1] === 'Unreleased' => 1,
+        default => version_compare($b[1], $a[1]),
+    });
+    $refs = array_column($all, 0);
+
+    return $body."\n\n".implode("\n", array_unique($refs))."\n";
+}
+
+function repositoryUrl(): ?string
+{
+    $url = gitOk('remote get-url origin') ? git('remote get-url origin') : '';
+
+    if (preg_match('#github\.com[:/]([^/]+/[^/]+?)(?:\.git)?$#', $url, $m) === 1) {
+        return "https://github.com/{$m[1]}";
+    }
+
+    // Fall back to composer.json "homepage" when origin is not on GitHub.
+    $composer = json_decode((string) @file_get_contents('composer.json'), true);
+    $homepage = is_array($composer) && is_string($composer['homepage'] ?? null) ? $composer['homepage'] : '';
+
+    return preg_match('#^https://github\.com/[^/]+/[^/]+#', $homepage, $m) === 1 ? rtrim($m[0], '/') : null;
+}
+
+function git(string $command): string
+{
+    exec('git '.$command.' 2>/dev/null', $output, $code);
+
+    if ($code !== 0) {
+        fail("git {$command} failed.");
+    }
+
+    return trim(implode("\n", $output));
+}
+
+function gitOk(string $command): bool
+{
+    return commandOk('git '.$command);
+}
+
+function commandOk(string $command): bool
+{
+    exec($command.' >/dev/null 2>&1', $output, $code);
+
+    return $code === 0;
+}
+
+function run(string $command): void
+{
+    passthru($command, $code);
+
+    if ($code !== 0) {
+        fail("Command failed: {$command}");
+    }
+}
+
+function step(string $message): void
+{
+    echo "\n\033[36m> {$message}\033[0m\n";
+}
+
+function fail(string $message): never
+{
+    fwrite(STDERR, "\033[31m{$message}\033[0m\n");
+    exit(1);
+}
+
+function nextVersion(string $requested, ?string $previous, string $changelog): string
+{
+    if ($requested !== '' && ! in_array($requested, ['major', 'minor', 'patch'], true)) {
+        return $requested;
+    }
+
+    if ($previous === null) {
+        // First release: the top version already written in CHANGELOG.md, else 0.1.0.
+        return preg_match('/^## \[(\d+\.\d+\.\d+[^\]]*)\]/m', $changelog, $m) === 1 ? $m[1] : '0.1.0';
+    }
+
+    [$major, $minor, $patch] = array_map('intval', explode('.', preg_replace('/-.*$/', '', ltrim($previous, 'v')) ?? '0.0.0'));
+    $bump = $requested !== '' ? $requested : bumpFromCommits($previous);
+
+    if ($bump === 'major' && $major === 0 && $requested === '') {
+        $bump = 'minor'; // breaking changes before 1.0 bump the minor version
+    }
+
+    return match ($bump) {
+        'major' => ($major + 1).'.0.0',
+        'minor' => "{$major}.".($minor + 1).'.0',
+        default => "{$major}.{$minor}.".($patch + 1),
+    };
+}
+
+function bumpFromCommits(string $previous): string
+{
+    $log = git('log '.escapeshellarg("{$previous}..HEAD").' --no-merges --format=%s%x1f%b%x1e');
+    $bump = 'patch';
+
+    foreach (array_filter(array_map('trim', explode("\x1e", $log))) as $record) {
+        [$subject, $body] = array_pad(explode("\x1f", $record), 2, '');
+
+        if (preg_match('/^\w+(\([^)]*\))?!:/', $subject) === 1 || preg_match('/^\s*BREAKING[ -]CHANGE:/m', $body) === 1) {
+            return 'major';
+        }
+
+        if (preg_match('/^feat(\([^)]*\))?:/i', $subject) === 1) {
+            $bump = 'minor';
+        }
+    }
+
+    return $bump;
+}

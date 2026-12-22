@@ -54,7 +54,11 @@
         "test-coverage": "vendor/bin/pest --coverage",
         "analyse": "vendor/bin/phpstan analyse --memory-limit=1G",
         "format": "vendor/bin/pint",
-        "format-check": "vendor/bin/pint --test"
+        "format-check": "vendor/bin/pint --test",
+        "release": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php bin/release"
+        ]
     },
     "config": {
         "sort-packages": true,
@@ -73,5 +77,8 @@
         }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "scripts-descriptions": {
+        "release": "Release the next version: CHANGELOG, commit, tag and push (GitHub release via Actions)."
+    }
 }
