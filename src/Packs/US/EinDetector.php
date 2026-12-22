@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Veil\Packs\US;
+namespace Ladumor\Veil\Packs\US;
 
-use Veil\Detection\RegexDetector;
+use Ladumor\Veil\Detection\RegexDetector;
 
 /**
  * Employer Identification Number: NN-NNNNNNN with an IRS-assigned prefix.

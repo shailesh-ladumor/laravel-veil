@@ -32,12 +32,12 @@ A pack is one class that returns detectors. Adding one never needs a change to V
 
 ### 1. Pick names
 
-- Folder and namespace: `src/Packs/{CODE}`, `Veil\Packs\{CODE}` where `{CODE}` is the ISO 3166-1 alpha-2 code (`BR`, `GB`, …).
+- Folder and namespace: `src/Packs/{CODE}`, `Ladumor\Veil\Packs\{CODE}` where `{CODE}` is the ISO 3166-1 alpha-2 code (`BR`, `GB`, …).
 - Type names: `{CODE}_{ID}`, upper case: `BR_CPF`, `GB_NINO`.
 
 ### 2. Write one detector per identifier
 
-Extend `Veil\Detection\RegexDetector`. You provide:
+Extend `Ladumor\Veil\Detection\RegexDetector`. You provide:
 
 | Method | Purpose |
 |---|---|
@@ -56,7 +56,7 @@ Shared checksums live in `src/Checksums` (`Luhn`, `LuhnMod36`, `Verhoeff`, `Mod9
 
 ### 3. Write the pack
 
-Implement `Veil\Contracts\CountryPack`: `code()` returns the ISO code, `detectors()` returns your detectors. See the template below.
+Implement `Ladumor\Veil\Contracts\CountryPack`: `code()` returns the ISO code, `detectors()` returns your detectors. See the template below.
 
 ### 4. Register it
 
@@ -65,7 +65,7 @@ In `config/veil.php`:
 ```php
 'packs' => [
     // ...
-    'BR' => \Veil\Packs\BR\BrazilPack::class,
+    'BR' => \Ladumor\Veil\Packs\BR\BrazilPack::class,
 ],
 ```
 
@@ -93,9 +93,9 @@ Then make sure `tests/Feature/ScanTest.php` (the false-positive paragraph) still
 
 declare(strict_types=1);
 
-namespace Veil\Packs\XX;
+namespace Ladumor\Veil\Packs\XX;
 
-use Veil\Contracts\CountryPack;
+use Ladumor\Veil\Contracts\CountryPack;
 
 final class ExamplelandPack implements CountryPack
 {
@@ -118,10 +118,10 @@ final class ExamplelandPack implements CountryPack
 
 declare(strict_types=1);
 
-namespace Veil\Packs\XX;
+namespace Ladumor\Veil\Packs\XX;
 
-use Veil\Checksums\Luhn;
-use Veil\Detection\RegexDetector;
+use Ladumor\Veil\Checksums\Luhn;
+use Ladumor\Veil\Detection\RegexDetector;
 
 /**
  * National ID: 9 digits, Luhn check digit.

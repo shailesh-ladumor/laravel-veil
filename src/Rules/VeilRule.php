@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Veil\Rules;
+namespace Ladumor\Veil\Rules;
 
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Support\Facades\Lang;
-use Veil\Veil;
+use Ladumor\Veil\Veil;
 
 /**
  * Validates that a value is a well-formed identifier of the given type.

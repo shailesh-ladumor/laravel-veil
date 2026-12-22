@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Veil\Ai;
+namespace Ladumor\Veil\Ai;
 
 use Laravel\Ai\Agents\ConversationTitleAgent;
 use Laravel\Ai\Contracts\HasMiddleware;

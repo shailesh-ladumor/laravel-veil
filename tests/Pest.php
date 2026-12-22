@@ -2,10 +2,11 @@
 
 declare(strict_types=1);
 
-use Veil\Contracts\Detector;
-use Veil\Detection\Finding;
-use Veil\Tests\Support\Fake;
-use Veil\Tests\TestCase;
+use Ladumor\Veil\Contracts\Detector;
+use Ladumor\Veil\Detection\Finding;
+use Ladumor\Veil\Tests\Support\Fake;
+use Ladumor\Veil\Tests\TestCase;
+use Ladumor\Veil\Veil;
 
 uses(TestCase::class)->beforeEach(fn () => Fake::seed())->in(__DIR__);
 
@@ -18,7 +19,7 @@ function found(string $text): array
 {
     $out = [];
 
-    foreach (app(Veil\Veil::class)->scan($text) as $finding) {
+    foreach (app(Veil::class)->scan($text) as $finding) {
         $out[$finding->type][] = $finding->value;
     }
 

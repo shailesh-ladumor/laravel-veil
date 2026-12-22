@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Veil;
+namespace Ladumor\Veil;
 
-use Veil\Contracts\CountryPack;
-use Veil\Contracts\Detector;
-use Veil\Contracts\ValidatesValue;
-use Veil\Contracts\Vault;
-use Veil\Detection\Finding;
-use Veil\Detection\MaskResult;
-use Veil\Detection\RegexDetector;
-use Veil\Detection\Resolver;
-use Veil\Detection\TokenFormat;
-use Veil\Detectors\Global\CreditCardDetector;
-use Veil\Detectors\Global\EmailDetector;
-use Veil\Detectors\Global\IbanDetector;
-use Veil\Detectors\Global\IpAddressDetector;
-use Veil\Exceptions\VeilException;
+use Ladumor\Veil\Contracts\CountryPack;
+use Ladumor\Veil\Contracts\Detector;
+use Ladumor\Veil\Contracts\ValidatesValue;
+use Ladumor\Veil\Contracts\Vault;
+use Ladumor\Veil\Detection\Finding;
+use Ladumor\Veil\Detection\MaskResult;
+use Ladumor\Veil\Detection\RegexDetector;
+use Ladumor\Veil\Detection\Resolver;
+use Ladumor\Veil\Detection\TokenFormat;
+use Ladumor\Veil\Detectors\Global\CreditCardDetector;
+use Ladumor\Veil\Detectors\Global\EmailDetector;
+use Ladumor\Veil\Detectors\Global\IbanDetector;
+use Ladumor\Veil\Detectors\Global\IpAddressDetector;
+use Ladumor\Veil\Exceptions\VeilException;
 
 /**
  * Finds personal data, replaces it with placeholders and puts it back.

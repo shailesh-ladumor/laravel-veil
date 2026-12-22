@@ -3,14 +3,14 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Cache;
-use Veil\Contracts\CountryPack;
-use Veil\Contracts\Vault;
-use Veil\Detection\RegexDetector;
-use Veil\Exceptions\VeilException;
-use Veil\Facades\Veil;
-use Veil\Tests\Support\Fake;
-use Veil\Vault\ArrayVault;
-use Veil\Vault\CacheVault;
+use Ladumor\Veil\Contracts\CountryPack;
+use Ladumor\Veil\Contracts\Vault;
+use Ladumor\Veil\Detection\RegexDetector;
+use Ladumor\Veil\Exceptions\VeilException;
+use Ladumor\Veil\Facades\Veil;
+use Ladumor\Veil\Tests\Support\Fake;
+use Ladumor\Veil\Vault\ArrayVault;
+use Ladumor\Veil\Vault\CacheVault;
 
 it('masks and restores the example from the README', function (): void {
     $result = Veil::mask('My PAN is ABCPE1234F and email is a@b.com', vault: 'chat:42');
@@ -101,7 +101,7 @@ it('masks partially, keeping separators and the last characters', function (): v
     $result = Veil::mask("Aadhaar {$spaced}", mode: 'mask');
 
     expect($result->text)->toBe('Aadhaar XXXX XXXX '.substr($aadhaar, -4))
-        ->and(app(\Veil\Veil::class)->scan($result->text))->toBe([]);
+        ->and(app(Ladumor\Veil\Veil::class)->scan($result->text))->toBe([]);
 });
 
 it('uses the configured mode, token format and mask settings', function (): void {

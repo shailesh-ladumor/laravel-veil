@@ -36,7 +36,7 @@ Reply : "I noted <IN_PAN_1>."  →  restored  →  "I noted ABCPE1234F."
 Requires PHP 8.3+ and Laravel 12 or 13.
 
 ```bash
-composer require shailesh-ladumor/laravel-veil
+composer require ladumor/laravel-veil
 ```
 
 ```bash
@@ -56,7 +56,7 @@ E-mail addresses, card numbers and IBANs are always detected. The placeholder ma
 ### Mask before sending, unmask the reply
 
 ```php
-use Veil\Facades\Veil;
+use Ladumor\Veil\Facades\Veil;
 
 $masked = Veil::mask('My PAN is ABCPE1234F and email is a@b.com', vault: 'chat:42');
 
@@ -96,7 +96,7 @@ public function __invoke(Request $request, Conversation $conversation)
 use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Contracts\HasMiddleware;
 use Laravel\Ai\Promptable;
-use Veil\Ai\MaskPersonalData;
+use Ladumor\Veil\Ai\MaskPersonalData;
 
 class SupportAgent implements Agent, HasMiddleware
 {
@@ -145,7 +145,7 @@ Veil::extend('BR', BrazilPack::class);    // add a country at runtime
 
 ```php
 // config/logging.php, on each channel
-'tap' => [\Veil\Logging\MaskPersonalData::class],
+'tap' => [\Ladumor\Veil\Logging\MaskPersonalData::class],
 ```
 
 ```

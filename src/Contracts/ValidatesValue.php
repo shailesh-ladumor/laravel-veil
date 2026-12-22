@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Veil\Contracts;
+namespace Ladumor\Veil\Contracts;
 
 /**
  * A detector that can strictly validate a single, isolated value.

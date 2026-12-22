@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Veil\Packs\IN;
+namespace Ladumor\Veil\Packs\IN;
 
-use Veil\Detection\RegexDetector;
+use Ladumor\Veil\Detection\RegexDetector;
 
 /**
  * Indian mobile numbers: optional +91 / 91 / 0 prefix, then 10 digits starting 6-9.

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Veil\Checksums;
+namespace Ladumor\Veil\Checksums;
 
 /**
  * ISO 7064 Mod 11, 10 (hybrid system; used by the German Steuer-IdNr and USt-IdNr).

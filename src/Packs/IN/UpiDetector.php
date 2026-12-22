@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Veil\Packs\IN;
+namespace Ladumor\Veil\Packs\IN;
 
-use Veil\Detection\RegexDetector;
+use Ladumor\Veil\Detection\RegexDetector;
 
 /**
  * UPI virtual payment address: "handle@psp". To avoid clashing with e-mail

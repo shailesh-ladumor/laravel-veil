@@ -11,7 +11,7 @@ Veil has no other runtime dependencies and never makes network calls.
 ## 1. Install the package
 
 ```bash
-composer require shailesh-ladumor/laravel-veil
+composer require ladumor/laravel-veil
 ```
 
 The service provider and the `Veil` facade are registered automatically.
@@ -86,7 +86,7 @@ Then follow [Laravel AI SDK](laravel-ai.md). Veil does not require `laravel/ai`;
 ## Uninstall
 
 ```bash
-composer remove shailesh-ladumor/laravel-veil
+composer remove ladumor/laravel-veil
 ```
 
 Remove `config/veil.php`, any `MaskPersonalData` middleware from your agents and any Veil tap from `config/logging.php`. Cached vaults expire on their own (default: one hour).

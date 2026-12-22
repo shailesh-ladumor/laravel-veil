@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Veil\Tests;
+namespace Ladumor\Veil\Tests;
 
 use Illuminate\Support\Facades\Facade;
+use Ladumor\Veil\Contracts\Vault;
+use Ladumor\Veil\Facades\Veil as VeilFacade;
+use Ladumor\Veil\Veil;
+use Ladumor\Veil\VeilServiceProvider;
 use Laravel\Ai\AiServiceProvider;
 use Orchestra\Testbench\TestCase as Orchestra;
-use Veil\Contracts\Vault;
-use Veil\Facades\Veil as VeilFacade;
-use Veil\Veil;
-use Veil\VeilServiceProvider;
 
 abstract class TestCase extends Orchestra
 {

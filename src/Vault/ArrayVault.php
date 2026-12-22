@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Veil\Vault;
+namespace Ladumor\Veil\Vault;
 
-use Veil\Contracts\Vault;
+use Ladumor\Veil\Contracts\Vault;
 
 /**
  * In-memory vault: lives for the current request or job only.

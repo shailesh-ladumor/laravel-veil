@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Veil\Checksums;
+namespace Ladumor\Veil\Checksums;
 
 /**
  * Verhoeff dihedral-group check digit (used by Aadhaar).

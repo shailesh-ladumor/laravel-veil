@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Veil\Detectors\Global;
+namespace Ladumor\Veil\Detectors\Global;
 
-use Veil\Checksums\Mod97;
-use Veil\Detection\RegexDetector;
+use Ladumor\Veil\Checksums\Mod97;
+use Ladumor\Veil\Detection\RegexDetector;
 
 /**
  * International Bank Account Numbers: country code, 2 check digits, BBAN,

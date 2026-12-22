@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Veil\Packs\IN;
+namespace Ladumor\Veil\Packs\IN;
 
-use Veil\Checksums\LuhnMod36;
-use Veil\Detection\RegexDetector;
+use Ladumor\Veil\Checksums\LuhnMod36;
+use Ladumor\Veil\Detection\RegexDetector;
 
 /**
  * GSTIN: state code + PAN + registration number (1-9, A-Z) + "Z" + Luhn mod 36 check character.

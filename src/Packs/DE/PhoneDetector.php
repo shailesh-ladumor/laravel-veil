@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Veil\Packs\DE;
+namespace Ladumor\Veil\Packs\DE;
 
-use Veil\Detection\RegexDetector;
+use Ladumor\Veil\Detection\RegexDetector;
 
 /**
  * German phone numbers: +49 / 0049 / 0 prefix, national number of 6-11 digits

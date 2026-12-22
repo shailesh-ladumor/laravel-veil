@@ -1,5 +1,5 @@
 {
-    "name": "shailesh-ladumor/laravel-veil",
+    "name": "ladumor/laravel-veil",
     "description": "Keep personal data out of your AI prompts. Masks national IDs, tax numbers, phones, emails and cards before they reach the LLM, and restores them in the reply.",
     "keywords": [
         "laravel",
@@ -36,17 +36,17 @@
         "pestphp/pest-plugin-laravel": "^3.0|^4.0"
     },
     "suggest": {
-        "laravel/ai": "Required to use the Veil\\Ai\\MaskPersonalData agent middleware (^1.0).",
-        "monolog/monolog": "Required to use the Veil\\Logging log processor (^3.0; installed with Laravel)."
+        "laravel/ai": "Required to use the Ladumor\\Veil\\Ai\\MaskPersonalData agent middleware (^1.0).",
+        "monolog/monolog": "Required to use the Ladumor\\Veil\\Logging log processor (^3.0; installed with Laravel)."
     },
     "autoload": {
         "psr-4": {
-            "Veil\\": "src/"
+            "Ladumor\\Veil\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Veil\\Tests\\": "tests/"
+            "Ladumor\\Veil\\Tests\\": "tests/"
         }
     },
     "scripts": {
@@ -65,10 +65,10 @@
     "extra": {
         "laravel": {
             "providers": [
-                "Veil\\VeilServiceProvider"
+                "Ladumor\\Veil\\VeilServiceProvider"
             ],
             "aliases": {
-                "Veil": "Veil\\Facades\\Veil"
+                "Veil": "Ladumor\\Veil\\Facades\\Veil"
             }
         }
     },

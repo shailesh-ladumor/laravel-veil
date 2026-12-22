@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Veil\Packs\IN;
+namespace Ladumor\Veil\Packs\IN;
 
-use Veil\Checksums\Verhoeff;
-use Veil\Detection\RegexDetector;
+use Ladumor\Veil\Checksums\Verhoeff;
+use Ladumor\Veil\Detection\RegexDetector;
 
 /**
  * Aadhaar: 12 digits, first digit 2-9, not a palindrome, Verhoeff check digit.

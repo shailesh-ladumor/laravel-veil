@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-use Veil\Checksums\Luhn;
-use Veil\Checksums\Verhoeff;
-use Veil\Tests\Support\Fake;
+use Ladumor\Veil\Checksums\Luhn;
+use Ladumor\Veil\Checksums\Verhoeff;
+use Ladumor\Veil\Facades\Veil;
+use Ladumor\Veil\Tests\Support\Fake;
 
 describe('card vs phone', function (): void {
     it('reports a card number as one card, never as phone numbers inside it', function (string $separator): void {
@@ -83,7 +84,7 @@ describe('GSTIN vs PAN', function (): void {
         $pan = Fake::pan('C');
         $gstin = Fake::gstin($pan);
 
-        $result = Veil\Facades\Veil::mask("GSTIN {$gstin}, PAN {$pan}", vault: 'overlap');
+        $result = Veil::mask("GSTIN {$gstin}, PAN {$pan}", vault: 'overlap');
 
         expect($result->text)->toBe('GSTIN <IN_GSTIN_1>, PAN <IN_PAN_1>');
     });

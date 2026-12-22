@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Veil\Detectors\Global;
+namespace Ladumor\Veil\Detectors\Global;
 
-use Veil\Detection\RegexDetector;
+use Ladumor\Veil\Detection\RegexDetector;
 
 /**
  * E-mail addresses: a pragmatic subset of RFC 5322 (dot-atom local part, DNS domain).

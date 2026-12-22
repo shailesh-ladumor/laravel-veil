@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Veil\Detectors\Global;
+namespace Ladumor\Veil\Detectors\Global;
 
-use Veil\Detection\RegexDetector;
+use Ladumor\Veil\Detection\RegexDetector;
 
 /**
  * IPv4 and IPv6 addresses, validated with PHP's filter_var.

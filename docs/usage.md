@@ -1,9 +1,9 @@
 # Usage
 
-Everything goes through the `Veil` facade (or inject `Veil\Veil`, it is a singleton).
+Everything goes through the `Veil` facade (or inject `Ladumor\Veil\Veil`, it is a singleton).
 
 ```php
-use Veil\Facades\Veil;
+use Ladumor\Veil\Facades\Veil;
 ```
 
 ## Mask and unmask
@@ -116,7 +116,7 @@ if (in_array('IN_AADHAAR', $types, true)) {
 
 ## The mask result
 
-`Veil::mask()` returns a `Veil\Detection\MaskResult`:
+`Veil::mask()` returns a `Ladumor\Veil\Detection\MaskResult`:
 
 | Property / method | Contains |
 |---|---|
@@ -147,7 +147,7 @@ Veil works with any provider or HTTP client: mask before the call, unmask after.
 ```php
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
-use Veil\Facades\Veil;
+use Ladumor\Veil\Facades\Veil;
 
 class ChatController
 {

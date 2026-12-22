@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Veil\Checksums\Iso7064Mod11_10;
-use Veil\Checksums\Luhn;
-use Veil\Checksums\LuhnMod36;
-use Veil\Checksums\Mod97;
-use Veil\Checksums\Verhoeff;
-use Veil\Tests\Support\Fake;
+use Ladumor\Veil\Checksums\Iso7064Mod11_10;
+use Ladumor\Veil\Checksums\Luhn;
+use Ladumor\Veil\Checksums\LuhnMod36;
+use Ladumor\Veil\Checksums\Mod97;
+use Ladumor\Veil\Checksums\Verhoeff;
+use Ladumor\Veil\Tests\Support\Fake;
 
 describe('Luhn', function (): void {
     it('accepts the ISO/IEC 7812 worked example', function (): void {

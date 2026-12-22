@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Veil\Packs\IN;
+namespace Ladumor\Veil\Packs\IN;
 
-use Veil\Checksums\Luhn;
-use Veil\Detection\RegexDetector;
+use Ladumor\Veil\Checksums\Luhn;
+use Ladumor\Veil\Detection\RegexDetector;
 
 /**
  * Voter ID (EPIC): 3 letters + 7 digits, the digits carry a Luhn check digit.

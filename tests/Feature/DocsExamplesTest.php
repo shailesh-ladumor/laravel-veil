@@ -9,13 +9,13 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\ServiceProvider;
+use Ladumor\Veil\Facades\Veil;
+use Ladumor\Veil\Logging\MaskPersonalDataProcessor;
 use Monolog\Level;
 use Monolog\LogRecord;
-use Veil\Facades\Veil;
-use Veil\Logging\MaskPersonalDataProcessor;
 
 it('identifier examples', function (string $text, string $type, ?float $conf) {
-    $f = app(\Veil\Veil::class)->scan($text);
+    $f = app(Ladumor\Veil\Veil::class)->scan($text);
     expect($f)->toHaveCount(1)->and($f[0]->type)->toBe($type);
     if ($conf !== null) {
         expect($f[0]->confidence)->toBe($conf);

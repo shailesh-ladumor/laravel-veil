@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Veil;
+namespace Ladumor\Veil;
 
 use Illuminate\Contracts\Cache\Factory as CacheFactory;
 use Illuminate\Contracts\Container\Container;
@@ -10,13 +10,13 @@ use Illuminate\Contracts\Encryption\StringEncrypter;
 use Illuminate\Contracts\Validation\Factory as ValidationFactory;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Validation\Validator;
+use Ladumor\Veil\Contracts\Vault;
+use Ladumor\Veil\Exceptions\VeilException;
+use Ladumor\Veil\Rules\VeilRule;
+use Ladumor\Veil\Vault\ArrayVault;
+use Ladumor\Veil\Vault\CacheVault;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
-use Veil\Contracts\Vault;
-use Veil\Exceptions\VeilException;
-use Veil\Rules\VeilRule;
-use Veil\Vault\ArrayVault;
-use Veil\Vault\CacheVault;
 
 final class VeilServiceProvider extends PackageServiceProvider
 {
@@ -68,7 +68,7 @@ final class VeilServiceProvider extends PackageServiceProvider
             return;
         }
 
-        $this->app->bind($titleAgent, 'Veil\\Ai\\MaskedConversationTitleAgent');
+        $this->app->bind($titleAgent, 'Ladumor\\Veil\\Ai\\MaskedConversationTitleAgent');
     }
 
     public function packageBooted(): void

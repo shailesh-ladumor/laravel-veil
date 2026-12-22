@@ -6,7 +6,7 @@ Start every investigation with `scan()`, which shows what was found and how sure
 php artisan tinker
 > Veil::scan('Order 9876543210 shipped')
 = []
-> config(['veil.min_confidence' => 0.4]); app()->forgetInstance(\Veil\Veil::class);
+> config(['veil.min_confidence' => 0.4]); app()->forgetInstance(\Ladumor\Veil\Veil::class);
 > collect(Veil::scan('Order 9876543210 shipped'))->map->toArray()
 = [["type" => "IN_MOBILE", "value" => "9876543210", "start" => 6, "end" => 16, "confidence" => 0.5]]
 ```

@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\HtmlString;
+use Ladumor\Veil\Contracts\Vault;
+use Ladumor\Veil\Logging\MaskPersonalData;
+use Ladumor\Veil\Logging\MaskPersonalDataProcessor;
+use Ladumor\Veil\Tests\Support\Fake;
+use Ladumor\Veil\Vault\ArrayVault;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\TestHandler;
 use Monolog\Level;
 use Monolog\LogRecord;
-use Veil\Contracts\Vault;
-use Veil\Logging\MaskPersonalData;
-use Veil\Logging\MaskPersonalDataProcessor;
-use Veil\Tests\Support\Fake;
-use Veil\Vault\ArrayVault;
 
 function record(string $message, array $context = [], array $extra = []): LogRecord
 {

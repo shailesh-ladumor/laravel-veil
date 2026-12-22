@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Veil\Detection\Finding;
-use Veil\Detection\Resolver;
+use Ladumor\Veil\Detection\Finding;
+use Ladumor\Veil\Detection\Resolver;
 
 it('keeps the longer span on overlap', function (): void {
     $short = new Finding('IN_PAN', 'ABCPE1234F', 2, 12, 0.85);

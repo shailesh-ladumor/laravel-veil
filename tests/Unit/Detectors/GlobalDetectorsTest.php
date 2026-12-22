@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use Veil\Detectors\Global\CreditCardDetector;
-use Veil\Detectors\Global\EmailDetector;
-use Veil\Detectors\Global\IbanDetector;
-use Veil\Detectors\Global\IpAddressDetector;
-use Veil\Tests\Support\Fake;
+use Ladumor\Veil\Detectors\Global\CreditCardDetector;
+use Ladumor\Veil\Detectors\Global\EmailDetector;
+use Ladumor\Veil\Detectors\Global\IbanDetector;
+use Ladumor\Veil\Detectors\Global\IpAddressDetector;
+use Ladumor\Veil\Tests\Support\Fake;
 
 describe('EMAIL', function (): void {
     it('finds addresses in a sentence, at the edges and next to punctuation', function (string $text, string $email): void {

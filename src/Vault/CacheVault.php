@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Veil\Vault;
+namespace Ladumor\Veil\Vault;
 
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Encryption\StringEncrypter;
+use Ladumor\Veil\Contracts\Vault;
 use Throwable;
-use Veil\Contracts\Vault;
 
 /**
  * Keeps each vault as one cache entry, optionally encrypted with the app key.

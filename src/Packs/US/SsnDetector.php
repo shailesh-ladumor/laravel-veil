@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Veil\Packs\US;
+namespace Ladumor\Veil\Packs\US;
 
-use Veil\Detection\RegexDetector;
+use Ladumor\Veil\Detection\RegexDetector;
 
 /**
  * Social Security Number: AAA-GG-SSSS. Area not 000, 666 or 9xx (9xx also covers

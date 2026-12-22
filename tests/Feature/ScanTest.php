@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-use Veil\Detectors\Global\IpAddressDetector;
-use Veil\Exceptions\VeilException;
-use Veil\Tests\Support\Fake;
+use Ladumor\Veil\Detectors\Global\IpAddressDetector;
+use Ladumor\Veil\Exceptions\VeilException;
+use Ladumor\Veil\Tests\Support\Fake;
+use Ladumor\Veil\Veil;
 
 it('finds nothing in ordinary business text', function (): void {
     $text = <<<'TXT'
@@ -62,5 +63,5 @@ it('fails clearly on unknown packs and global detectors', function (): void {
 });
 
 it('returns nothing for blank text', function (): void {
-    expect(app(Veil\Veil::class)->scan("  \n "))->toBe([]);
+    expect(app(Veil::class)->scan("  \n "))->toBe([]);
 });

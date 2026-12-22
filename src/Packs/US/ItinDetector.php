@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Veil\Packs\US;
+namespace Ladumor\Veil\Packs\US;
 
-use Veil\Detection\RegexDetector;
+use Ladumor\Veil\Detection\RegexDetector;
 
 /**
  * Individual Taxpayer Identification Number: 9XX-GG-XXXX with the group (4th-5th

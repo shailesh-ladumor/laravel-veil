@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Veil\Packs\IN;
+namespace Ladumor\Veil\Packs\IN;
 
-use Veil\Contracts\CountryPack;
+use Ladumor\Veil\Contracts\CountryPack;
 
 final class IndiaPack implements CountryPack
 {

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Veil\Logging;
+namespace Ladumor\Veil\Logging;
 
+use Ladumor\Veil\Veil;
 use Monolog\LogRecord;
 use Monolog\Processor\ProcessorInterface;
 use Stringable;
 use Throwable;
-use Veil\Veil;
 
 /**
  * Monolog processor that redacts personal data in the message, context and extra.

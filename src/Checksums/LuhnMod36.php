@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Veil\Checksums;
+namespace Ladumor\Veil\Checksums;
 
 /**
  * Luhn mod 36 over the alphabet 0-9A-Z (used by the Indian GSTIN).

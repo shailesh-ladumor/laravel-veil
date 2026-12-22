@@ -2,16 +2,17 @@
 
 declare(strict_types=1);
 
-use Veil\Checksums\Verhoeff;
-use Veil\Packs\IN\AadhaarDetector;
-use Veil\Packs\IN\GstinDetector;
-use Veil\Packs\IN\IfscDetector;
-use Veil\Packs\IN\IndiaPack;
-use Veil\Packs\IN\MobileDetector;
-use Veil\Packs\IN\PanDetector;
-use Veil\Packs\IN\UpiDetector;
-use Veil\Packs\IN\VoterIdDetector;
-use Veil\Tests\Support\Fake;
+use Ladumor\Veil\Checksums\Verhoeff;
+use Ladumor\Veil\Facades\Veil;
+use Ladumor\Veil\Packs\IN\AadhaarDetector;
+use Ladumor\Veil\Packs\IN\GstinDetector;
+use Ladumor\Veil\Packs\IN\IfscDetector;
+use Ladumor\Veil\Packs\IN\IndiaPack;
+use Ladumor\Veil\Packs\IN\MobileDetector;
+use Ladumor\Veil\Packs\IN\PanDetector;
+use Ladumor\Veil\Packs\IN\UpiDetector;
+use Ladumor\Veil\Packs\IN\VoterIdDetector;
+use Ladumor\Veil\Tests\Support\Fake;
 
 beforeEach(fn () => $this->veil(['countries' => ['IN']]));
 
@@ -235,7 +236,7 @@ it('masks a mixed Indian message', function (): void {
     $aadhaar = Fake::aadhaar();
     $gstin = Fake::gstin();
 
-    $result = Veil\Facades\Veil::mask("PAN {$pan}, Aadhaar {$aadhaar}, GSTIN {$gstin}, mail a@b.com", vault: 'in');
+    $result = Veil::mask("PAN {$pan}, Aadhaar {$aadhaar}, GSTIN {$gstin}, mail a@b.com", vault: 'in');
 
     expect($result->text)->toBe('PAN <IN_PAN_1>, Aadhaar <IN_AADHAAR_1>, GSTIN <IN_GSTIN_1>, mail <EMAIL_1>');
 });

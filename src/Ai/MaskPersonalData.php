@@ -2,11 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Veil\Ai;
+namespace Ladumor\Veil\Ai;
 
 use Closure;
 use Illuminate\Contracts\Support\Arrayable;
 use JsonSerializable;
+use Ladumor\Veil\Veil;
 use Laravel\Ai\Gateway\StepResponse;
 use Laravel\Ai\Gateway\StepResult;
 use Laravel\Ai\Messages\AssistantMessage;
@@ -16,7 +17,6 @@ use Laravel\Ai\Messages\ToolResultMessage;
 use Laravel\Ai\PendingStep;
 use Laravel\Ai\Responses\Data\ToolCall;
 use Laravel\Ai\Responses\Data\ToolResult;
-use Veil\Veil;
 
 /**
  * Laravel AI SDK agent middleware: masks personal data in what is sent to the

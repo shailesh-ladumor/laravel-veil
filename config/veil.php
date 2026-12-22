@@ -1,9 +1,9 @@
 <?php
 
 declare(strict_types=1);
-use Veil\Packs\DE\GermanyPack;
-use Veil\Packs\IN\IndiaPack;
-use Veil\Packs\US\UnitedStatesPack;
+use Ladumor\Veil\Packs\DE\GermanyPack;
+use Ladumor\Veil\Packs\IN\IndiaPack;
+use Ladumor\Veil\Packs\US\UnitedStatesPack;
 
 return [
 
@@ -36,7 +36,7 @@ return [
     | Country packs
     |--------------------------------------------------------------------------
     |
-    | Code => class implementing Veil\Contracts\CountryPack. Add your own here.
+    | Code => class implementing Ladumor\Veil\Contracts\CountryPack. Add your own here.
     |
     */
 

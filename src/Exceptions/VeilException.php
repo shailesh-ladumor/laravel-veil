@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Veil\Exceptions;
+namespace Ladumor\Veil\Exceptions;
 
 use InvalidArgumentException;
 
@@ -15,7 +15,7 @@ final class VeilException extends InvalidArgumentException
 
     public static function invalidPack(string $code, string $class): self
     {
-        return new self("The pack [{$class}] registered for [{$code}] must implement Veil\\Contracts\\CountryPack.");
+        return new self("The pack [{$class}] registered for [{$code}] must implement Ladumor\\Veil\\Contracts\\CountryPack.");
     }
 
     public static function unknownGlobalDetector(string $name): self

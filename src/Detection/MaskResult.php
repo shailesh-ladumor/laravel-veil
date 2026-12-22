@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Veil\Detection;
+namespace Ladumor\Veil\Detection;
 
 use Stringable;
 

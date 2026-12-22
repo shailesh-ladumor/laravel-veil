@@ -22,13 +22,13 @@ Detectors that run whatever the countries. Available: `email`, `credit_card`, `i
 
 ```php
 'packs' => [
-    'IN' => \Veil\Packs\IN\IndiaPack::class,
-    'US' => \Veil\Packs\US\UnitedStatesPack::class,
-    'DE' => \Veil\Packs\DE\GermanyPack::class,
+    'IN' => \Ladumor\Veil\Packs\IN\IndiaPack::class,
+    'US' => \Ladumor\Veil\Packs\US\UnitedStatesPack::class,
+    'DE' => \Ladumor\Veil\Packs\DE\GermanyPack::class,
 ],
 ```
 
-Code => class implementing `Veil\Contracts\CountryPack`. Add your own packs here, or replace a built-in one with your subclass.
+Code => class implementing `Ladumor\Veil\Contracts\CountryPack`. Add your own packs here, or replace a built-in one with your subclass.
 
 ## `mode`
 
@@ -113,10 +113,10 @@ Replaces a detector's context words. Words are matched case-insensitively, as wh
 | `prefix` | Cache key prefix; the vault id is hashed after it |
 | `encrypt` | Encrypt the mapping with `APP_KEY` before caching it. Keep this on. |
 
-To use your own storage, bind your class to `Veil\Contracts\Vault` in a service provider:
+To use your own storage, bind your class to `Ladumor\Veil\Contracts\Vault` in a service provider:
 
 ```php
-$this->app->singleton(\Veil\Contracts\Vault::class, \App\Veil\DatabaseVault::class);
+$this->app->singleton(\Ladumor\Veil\Contracts\Vault::class, \App\Veil\DatabaseVault::class);
 ```
 
 ## `ai.mask_conversation_titles`

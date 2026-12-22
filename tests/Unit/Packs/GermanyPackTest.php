@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Veil\Checksums\Iso7064Mod11_10;
-use Veil\Packs\DE\GermanyPack;
-use Veil\Packs\DE\PhoneDetector;
-use Veil\Packs\DE\TaxIdDetector;
-use Veil\Packs\DE\VatDetector;
-use Veil\Tests\Support\Fake;
+use Ladumor\Veil\Checksums\Iso7064Mod11_10;
+use Ladumor\Veil\Packs\DE\GermanyPack;
+use Ladumor\Veil\Packs\DE\PhoneDetector;
+use Ladumor\Veil\Packs\DE\TaxIdDetector;
+use Ladumor\Veil\Packs\DE\VatDetector;
+use Ladumor\Veil\Tests\Support\Fake;
 
 beforeEach(fn () => $this->veil(['countries' => ['DE']]));
 

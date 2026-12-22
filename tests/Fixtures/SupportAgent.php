@@ -2,10 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Veil\Tests\Fixtures;
+namespace Ladumor\Veil\Tests\Fixtures;
 
 use Closure;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Ladumor\Veil\Ai\MaskPersonalData;
 use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Contracts\Conversational;
 use Laravel\Ai\Contracts\HasMiddleware;
@@ -18,7 +19,6 @@ use Laravel\Ai\PendingStep;
 use Laravel\Ai\Promptable;
 use Laravel\Ai\Tools\Request;
 use Stringable;
-use Veil\Ai\MaskPersonalData;
 
 /**
  * A test agent: masks with Veil, then records exactly what would be sent to the provider.

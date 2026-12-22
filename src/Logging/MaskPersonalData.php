@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Veil\Logging;
+namespace Ladumor\Veil\Logging;
 
 use Illuminate\Log\Logger;
 use Monolog\Logger as Monolog;
 
 /**
- * Log channel tap: 'tap' => [\Veil\Logging\MaskPersonalData::class] in config/logging.php.
+ * Log channel tap: 'tap' => [\Ladumor\Veil\Logging\MaskPersonalData::class] in config/logging.php.
  */
 final class MaskPersonalData
 {

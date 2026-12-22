@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Veil\Packs\US\EinDetector;
-use Veil\Packs\US\ItinDetector;
-use Veil\Packs\US\PhoneDetector;
-use Veil\Packs\US\SsnDetector;
-use Veil\Packs\US\UnitedStatesPack;
-use Veil\Tests\Support\Fake;
+use Ladumor\Veil\Packs\US\EinDetector;
+use Ladumor\Veil\Packs\US\ItinDetector;
+use Ladumor\Veil\Packs\US\PhoneDetector;
+use Ladumor\Veil\Packs\US\SsnDetector;
+use Ladumor\Veil\Packs\US\UnitedStatesPack;
+use Ladumor\Veil\Tests\Support\Fake;
 
 beforeEach(fn () => $this->veil(['countries' => ['US']]));
 

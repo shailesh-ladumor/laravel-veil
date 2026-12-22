@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Veil\Contracts;
+namespace Ladumor\Veil\Contracts;
 
-use Veil\Detection\Finding;
+use Ladumor\Veil\Detection\Finding;
 
 interface Detector
 {

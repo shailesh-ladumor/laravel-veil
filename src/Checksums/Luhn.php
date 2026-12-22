@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Veil\Checksums;
+namespace Ladumor\Veil\Checksums;
 
 /**
  * Luhn and Luhn mod N.

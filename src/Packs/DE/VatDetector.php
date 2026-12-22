@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Veil\Packs\DE;
+namespace Ladumor\Veil\Packs\DE;
 
-use Veil\Checksums\Iso7064Mod11_10;
-use Veil\Detection\RegexDetector;
+use Ladumor\Veil\Checksums\Iso7064Mod11_10;
+use Ladumor\Veil\Detection\RegexDetector;
 
 /**
  * Umsatzsteuer-Identifikationsnummer (USt-IdNr): "DE" + 9 digits, first not 0,

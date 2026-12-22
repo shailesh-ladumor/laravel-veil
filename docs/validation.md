@@ -33,7 +33,7 @@ Values may contain the usual separators: `2345 6789 0124`, `DE 741 815 917`, `41
 ## Rule object
 
 ```php
-use Veil\Rules\VeilRule;
+use Ladumor\Veil\Rules\VeilRule;
 
 $request->validate([
     'pan' => ['required', new VeilRule('IN_PAN')],

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Veil\Checksums;
+namespace Ladumor\Veil\Checksums;
 
 /**
  * ISO 7064 Mod 97-10 (used by IBAN).

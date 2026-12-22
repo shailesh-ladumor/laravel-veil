@@ -3,13 +3,14 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Validator;
-use Veil\Checksums\Iso7064Mod11_10;
-use Veil\Checksums\LuhnMod36;
-use Veil\Checksums\Mod97;
-use Veil\Checksums\Verhoeff;
-use Veil\Detectors\Global\EmailDetector;
-use Veil\Rules\VeilRule;
-use Veil\Tests\Support\Fake;
+use Ladumor\Veil\Checksums\Iso7064Mod11_10;
+use Ladumor\Veil\Checksums\LuhnMod36;
+use Ladumor\Veil\Checksums\Mod97;
+use Ladumor\Veil\Checksums\Verhoeff;
+use Ladumor\Veil\Detectors\Global\EmailDetector;
+use Ladumor\Veil\Facades\Veil;
+use Ladumor\Veil\Rules\VeilRule;
+use Ladumor\Veil\Tests\Support\Fake;
 
 function generated(string $payload, string $check): string
 {
@@ -67,8 +68,8 @@ it('works as a rule object', function (): void {
 });
 
 it('exposes isValid() on the manager', function (): void {
-    expect(Veil\Facades\Veil::isValid('in.pan', 'ABCPE1234F'))->toBeFalse()
-        ->and(Veil\Facades\Veil::isValid('IN_PAN', 'ABCPE1234F'))->toBeTrue()
-        ->and(Veil\Facades\Veil::isValid('NOPE', 'x'))->toBeFalse()
-        ->and(Veil\Facades\Veil::detector('email'))->toBeInstanceOf(EmailDetector::class);
+    expect(Veil::isValid('in.pan', 'ABCPE1234F'))->toBeFalse()
+        ->and(Veil::isValid('IN_PAN', 'ABCPE1234F'))->toBeTrue()
+        ->and(Veil::isValid('NOPE', 'x'))->toBeFalse()
+        ->and(Veil::detector('email'))->toBeInstanceOf(EmailDetector::class);
 });

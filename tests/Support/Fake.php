@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Veil\Tests\Support;
+namespace Ladumor\Veil\Tests\Support;
 
-use Veil\Checksums\Iso7064Mod11_10;
-use Veil\Checksums\Luhn;
-use Veil\Checksums\LuhnMod36;
-use Veil\Checksums\Mod97;
-use Veil\Checksums\Verhoeff;
-use Veil\Detectors\Global\IbanDetector;
-use Veil\Packs\US\EinDetector;
+use Ladumor\Veil\Checksums\Iso7064Mod11_10;
+use Ladumor\Veil\Checksums\Luhn;
+use Ladumor\Veil\Checksums\LuhnMod36;
+use Ladumor\Veil\Checksums\Mod97;
+use Ladumor\Veil\Checksums\Verhoeff;
+use Ladumor\Veil\Detectors\Global\IbanDetector;
+use Ladumor\Veil\Packs\US\EinDetector;
 
 /**
  * Generates syntactically valid, fake identifiers from the algorithms themselves.

@@ -14,7 +14,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - United States pack: `US_SSN`, `US_ITIN`, `US_EIN`, `US_PHONE`.
 - Germany pack: `DE_TAX_ID`, `DE_VAT`, `DE_PHONE`.
 - Checksums: Luhn, Luhn mod 36, Verhoeff, ISO 7064 Mod 97-10 and Mod 11,10.
-- Laravel AI SDK agent middleware `Veil\Ai\MaskPersonalData` (user, assistant and tool-result messages; optional instructions; opt-in `restoreResponse` and `restoreToolArguments`).
+- Laravel AI SDK agent middleware `Ladumor\Veil\Ai\MaskPersonalData` (user, assistant and tool-result messages; optional instructions; opt-in `restoreResponse` and `restoreToolArguments`).
 - Redacting replacement for laravel/ai's conversation title agent.
 - Monolog processor and log channel tap.
 - `veil:{type}` validation rule and `VeilRule` object, with English and German messages.

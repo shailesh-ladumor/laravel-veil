@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Veil\Detection;
+namespace Ladumor\Veil\Detection;
 
-use Veil\Contracts\Detector;
-use Veil\Contracts\ValidatesValue;
+use Ladumor\Veil\Contracts\Detector;
+use Ladumor\Veil\Contracts\ValidatesValue;
 
 /**
  * Base class for format + checksum + context-word detectors.

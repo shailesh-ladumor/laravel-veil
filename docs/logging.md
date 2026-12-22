@@ -17,13 +17,13 @@ Personal data ends up in logs through exception messages, request dumps and `Log
         'driver' => 'single',
         'path' => storage_path('logs/laravel.log'),
         'level' => env('LOG_LEVEL', 'debug'),
-        'tap' => [\Veil\Logging\MaskPersonalData::class],
+        'tap' => [\Ladumor\Veil\Logging\MaskPersonalData::class],
     ],
 
     'daily' => [
         'driver' => 'daily',
         'path' => storage_path('logs/laravel.log'),
-        'tap' => [\Veil\Logging\MaskPersonalData::class],
+        'tap' => [\Ladumor\Veil\Logging\MaskPersonalData::class],
     ],
 ],
 ```
@@ -52,7 +52,7 @@ Left untouched: exceptions (Laravel needs the `exception` object in context) and
 Logs always use `redact` mode (`[EMAIL]`) whatever `veil.mode` says, so a log line never depends on a vault that will expire. For partial masking instead:
 
 ```php
-use Veil\Logging\MaskPersonalDataProcessor;
+use Ladumor\Veil\Logging\MaskPersonalDataProcessor;
 
 Log::channel('single')->getLogger()->pushProcessor(new MaskPersonalDataProcessor('mask'));
 // "Signup from X@b.com {"pan":"XXXXXX234F"}"
@@ -63,5 +63,5 @@ Log::channel('single')->getLogger()->pushProcessor(new MaskPersonalDataProcessor
 The processor is a plain Monolog processor, so you can push it onto any Monolog logger:
 
 ```php
-$monolog->pushProcessor(new \Veil\Logging\MaskPersonalDataProcessor());
+$monolog->pushProcessor(new \Ladumor\Veil\Logging\MaskPersonalDataProcessor());
 ```

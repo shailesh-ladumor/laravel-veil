@@ -14,7 +14,7 @@ namespace App\Ai\Agents;
 use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Contracts\HasMiddleware;
 use Laravel\Ai\Promptable;
-use Veil\Ai\MaskPersonalData;
+use Ladumor\Veil\Ai\MaskPersonalData;
 
 class SupportAgent implements Agent, HasMiddleware
 {

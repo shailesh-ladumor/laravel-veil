@@ -2,6 +2,11 @@
 
 declare(strict_types=1);
 
+use Ladumor\Veil\Ai\MaskedConversationTitleAgent;
+use Ladumor\Veil\Ai\MaskPersonalData;
+use Ladumor\Veil\Facades\Veil;
+use Ladumor\Veil\Tests\Fixtures\SupportAgent;
+use Ladumor\Veil\VeilServiceProvider;
 use Laravel\Ai\Agents\ConversationTitleAgent;
 use Laravel\Ai\Gateway\StepResponse;
 use Laravel\Ai\Gateway\StepResult;
@@ -11,11 +16,6 @@ use Laravel\Ai\Responses\Data\Meta;
 use Laravel\Ai\Responses\Data\TextUsage;
 use Laravel\Ai\Responses\Data\ToolCall;
 use Laravel\Ai\Tools\ToolNameResolver;
-use Veil\Ai\MaskedConversationTitleAgent;
-use Veil\Ai\MaskPersonalData;
-use Veil\Facades\Veil;
-use Veil\Tests\Fixtures\SupportAgent;
-use Veil\VeilServiceProvider;
 
 beforeEach(function (): void {
     SupportAgent::$sent = [];

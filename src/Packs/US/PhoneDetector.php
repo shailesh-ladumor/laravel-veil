@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Veil\Packs\US;
+namespace Ladumor\Veil\Packs\US;
 
-use Veil\Detection\RegexDetector;
+use Ladumor\Veil\Detection\RegexDetector;
 
 /**
  * North American Numbering Plan numbers: optional +1 / 1, area code and exchange

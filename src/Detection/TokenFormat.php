@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Veil\Detection;
+namespace Ladumor\Veil\Detection;
 
-use Veil\Exceptions\VeilException;
+use Ladumor\Veil\Exceptions\VeilException;
 
 /**
  * Builds placeholders such as <IN_PAN_1> and finds them again, strictly or tolerantly.
