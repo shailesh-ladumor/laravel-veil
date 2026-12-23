@@ -19,11 +19,11 @@ Veil *helps* you meet data-minimisation duties under laws such as the GDPR, Indi
 - **Structured identifiers only.** Names, street addresses, dates of birth and free-form personal data are not detected in v0.1.
 - **Text only.** Attachments, images and files sent to a model are not scanned.
 - **Pattern-based.** Unusual formatting (a lower-case PAN, mixed separators) is missed, and a harmless number can match. Tune with `min_confidence`, `disabled_types` and `context_words`; see [troubleshooting](troubleshooting.md).
-- **Streaming.** Streamed text deltas contain placeholders; only the final response can be restored.
+- **Streaming.** Streamed text is restored as it arrives. Text that could be the start of a placeholder is held back until the next chunk (at most 96 bytes), so a chunk may be released slightly later than it arrived. A token format without a prefix (such as `%s_%d`) cannot be detected mid-stream.
 - **Concurrency.** The cache vault does a read-modify-write per new value. Two requests adding *new* values to the *same* vault at the same instant can race.
 - **Offsets.** `Finding::$start` and `$end` are byte offsets into the UTF-8 string.
 
 ## Roadmap
 
 - **Next:** France (NIR, SIREN/SIRET), Netherlands (BSN, KvK), Turkey (TC Kimlik, VKN), Australia (TFN, ABN, Medicare); phone numbers for the United Kingdom, Brazil and Indonesia.
-- **Later:** streaming unmask for placeholders split across chunks, optional names/addresses via a pluggable NER or LLM detector, a Laravel Pulse card, a Filament plugin.
+- **Later:** optional names/addresses via a pluggable NER or LLM detector, a Laravel Pulse card, a Filament plugin.

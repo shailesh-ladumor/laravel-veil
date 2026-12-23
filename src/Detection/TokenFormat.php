@@ -26,6 +26,30 @@ final readonly class TokenFormat
         [, $this->prefix, $this->middle, $this->suffix] = $parts;
     }
 
+    /**
+     * The literal before the type, e.g. "<".
+     */
+    public function prefix(): string
+    {
+        return $this->prefix;
+    }
+
+    /**
+     * The literal between the type and the counter, e.g. "_".
+     */
+    public function middle(): string
+    {
+        return $this->middle;
+    }
+
+    /**
+     * The literal after the counter, e.g. ">".
+     */
+    public function suffix(): string
+    {
+        return $this->suffix;
+    }
+
     public function make(string $type, int $counter): string
     {
         return $this->prefix.$type.$this->middle.$counter.$this->suffix;

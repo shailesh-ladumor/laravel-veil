@@ -57,7 +57,7 @@ $masked->text; // "My PAN is <IN_PAN_1> and email is <EMAIL_1>"
 Veil::unmask('I noted <IN_PAN_1>.', vault: 'chat:42'); // "I noted ABCPE1234F."
 ```
 
-Use one vault id per conversation. With the [Laravel AI SDK](https://github.com/laravel/ai), add one middleware to your agent and every message, history item and tool result is masked for you:
+Use one vault id per conversation. With the [Laravel AI SDK](https://github.com/laravel/ai), add one middleware to your agent and every message, history item and tool result is masked for you, and replies come back restored, streamed ones included:
 
 ```php
 public function middleware(): array

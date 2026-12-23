@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Ladumor\Veil;
 
+use Generator;
 use Ladumor\Veil\Contracts\CountryPack;
 use Ladumor\Veil\Contracts\Detector;
 use Ladumor\Veil\Contracts\ValidatesValue;
@@ -24,6 +25,7 @@ use Ladumor\Veil\Packs\GB\UnitedKingdomPack;
 use Ladumor\Veil\Packs\ID\IndonesiaPack;
 use Ladumor\Veil\Packs\IN\IndiaPack;
 use Ladumor\Veil\Packs\US\UnitedStatesPack;
+use Ladumor\Veil\Streaming\StreamUnmasker;
 
 /**
  * Finds personal data, replaces it with placeholders and puts it back.
@@ -213,6 +215,43 @@ final class Veil
     /**
      * Clear the vault of a conversation.
      */
+    /**
+     * Restore placeholders in a text that arrives in chunks (a streamed reply),
+     * including placeholders split across chunks. Call push() per chunk and
+     * flush() at the end.
+     */
+    public function streamUnmasker(string $vault): StreamUnmasker
+    {
+        return new StreamUnmasker($this, $vault);
+    }
+
+    /**
+     * Restore a stream of text chunks as it goes. Chunks that are only the start
+     * of a placeholder are held back until it is complete, so a yielded chunk
+     * may be shorter or longer than the one received; empty chunks are skipped.
+     *
+     * @param  iterable<string>  $chunks
+     * @return Generator<int, string>
+     */
+    public function unmaskStream(iterable $chunks, string $vault): Generator
+    {
+        $unmasker = $this->streamUnmasker($vault);
+
+        foreach ($chunks as $chunk) {
+            $text = $unmasker->push($chunk);
+
+            if ($text !== '') {
+                yield $text;
+            }
+        }
+
+        $rest = $unmasker->flush();
+
+        if ($rest !== '') {
+            yield $rest;
+        }
+    }
+
     public function forget(string $vault): void
     {
         $this->vault->forget($vault);

@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Ladumor\Veil\Ai;
 
 use Closure;
+use Generator;
 use Illuminate\Contracts\Support\Arrayable;
+use Illuminate\Support\Str;
 use JsonSerializable;
+use Ladumor\Veil\Streaming\StreamUnmasker;
 use Ladumor\Veil\Veil;
 use Laravel\Ai\Gateway\StepResponse;
 use Laravel\Ai\Gateway\StepResult;
@@ -17,6 +20,9 @@ use Laravel\Ai\Messages\ToolResultMessage;
 use Laravel\Ai\PendingStep;
 use Laravel\Ai\Responses\Data\ToolCall;
 use Laravel\Ai\Responses\Data\ToolResult;
+use Laravel\Ai\Streaming\Events\StreamEvent;
+use Laravel\Ai\Streaming\Events\TextDelta;
+use Laravel\Ai\Streaming\Events\TextEnd;
 
 /**
  * Laravel AI SDK agent middleware: masks personal data in what is sent to the
@@ -34,7 +40,7 @@ final class MaskPersonalData
     /**
      * @param  string  $vault  Vault id; use one per conversation so placeholders stay stable across turns.
      * @param  bool  $maskInstructions  Also mask the agent's instructions (system prompt).
-     * @param  bool  $restoreResponse  Put real values back into the step's text and structured output.
+     * @param  bool  $restoreResponse  Put real values back into the step's text and structured output, and into streamed text as it arrives.
      * @param  bool  $restoreToolArguments  Put real values back into tool call arguments, so tools receive them.
      * @param  string|null  $mode  tokenize (default) or redact; mask mode is accepted too.
      */
@@ -59,9 +65,74 @@ final class MaskPersonalData
 
         if (($this->restoreResponse || $this->restoreToolArguments) && $result instanceof StepResult) {
             $result->then($this->restore(...));
+
+            if ($this->restoreResponse && $result->streamed()) {
+                $result = new StepResult($this->restoreStream($result), $result->step, $result->context, $result->startedAt);
+            }
         }
 
         return $result;
+    }
+
+    /**
+     * Restore the text deltas of a streamed step as they arrive. A placeholder
+     * split across deltas is held back until it is complete, and anything still
+     * held is released before the text ends.
+     *
+     * @return Generator<int, StreamEvent, mixed, StepResponse|null>
+     */
+    private function restoreStream(StepResult $inner): Generator
+    {
+        /** @var array<string, StreamUnmasker> $unmaskers */
+        $unmaskers = [];
+        $last = null;
+
+        foreach ($inner as $event) {
+            if ($event instanceof TextDelta) {
+                $unmasker = $unmaskers[$event->messageId] ??= $this->veil()->streamUnmasker($this->vault);
+                $text = $unmasker->push($event->delta);
+                $last = $event;
+
+                if ($text !== '') {
+                    $event = clone $event;
+                    $event->delta = $text;
+
+                    yield $event;
+                }
+
+                continue;
+            }
+
+            if ($event instanceof TextEnd && isset($unmaskers[$event->messageId])) {
+                $rest = $unmaskers[$event->messageId]->flush();
+                unset($unmaskers[$event->messageId]);
+
+                if ($rest !== '') {
+                    yield $this->delta($event->messageId, $rest, $event->timestamp, $event->invocationId);
+                }
+            }
+
+            yield $event;
+        }
+
+        // A stream that ended without closing its text.
+        foreach ($unmaskers as $messageId => $unmasker) {
+            $rest = $unmasker->flush();
+
+            if ($rest !== '') {
+                yield $this->delta($messageId, $rest, $last->timestamp ?? time(), $last?->invocationId);
+            }
+        }
+
+        return $inner->response();
+    }
+
+    private function delta(string $messageId, string $text, int $timestamp, ?string $invocationId): TextDelta
+    {
+        $delta = new TextDelta(strtolower((string) Str::uuid7()), $messageId, $text, $timestamp);
+        $delta->invocationId = $invocationId;
+
+        return $delta;
     }
 
     private function restore(StepResponse $response): void

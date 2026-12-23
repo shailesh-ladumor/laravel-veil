@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\Route;
 use Ladumor\Veil\Ai\MaskedConversationTitleAgent;
 use Ladumor\Veil\Ai\MaskPersonalData;
 use Ladumor\Veil\Facades\Veil;
@@ -15,6 +16,7 @@ use Laravel\Ai\Responses\Data\FinishReason;
 use Laravel\Ai\Responses\Data\Meta;
 use Laravel\Ai\Responses\Data\TextUsage;
 use Laravel\Ai\Responses\Data\ToolCall;
+use Laravel\Ai\Streaming\Events\TextDelta;
 use Laravel\Ai\Tools\ToolNameResolver;
 
 beforeEach(function (): void {
@@ -151,3 +153,48 @@ function toolName(): string
 
     return ToolNameResolver::resolve($tool);
 }
+
+it('restores streamed text as it arrives, even when a placeholder is split across deltas', function (): void {
+    // The fake gateway streams one word per delta: "<", " in_pan_1", " >" arrive separately.
+    SupportAgent::fake(['I noted < in_pan_1 > and <EMAIL_1> today.']);
+
+    $stream = (new SupportAgent(['restoreResponse' => true]))->stream('PAN ABCPE1234F, mail a@b.com');
+
+    $deltas = [];
+
+    foreach ($stream as $event) {
+        if ($event instanceof TextDelta) {
+            $deltas[] = $event->delta;
+        }
+    }
+
+    expect(implode('', $deltas))->toBe('I noted ABCPE1234F and a@b.com today.')
+        ->and(implode('', $deltas))->not->toContain('<')
+        ->and($deltas)->toContain('I', ' noted', ' today.')
+        ->and($stream->text)->toBe('I noted ABCPE1234F and a@b.com today.');
+});
+
+it('leaves streamed text alone without restoreResponse', function (): void {
+    SupportAgent::fake(['Noted <IN_PAN_1>.']);
+
+    $stream = (new SupportAgent)->stream('PAN ABCPE1234F');
+    $text = '';
+
+    foreach ($stream as $event) {
+        if ($event instanceof TextDelta) {
+            $text .= $event->delta;
+        }
+    }
+
+    expect($text)->toBe('Noted <IN_PAN_1>.');
+});
+
+it('streams restored text through the Vercel data protocol', function (): void {
+    SupportAgent::fake(['Your PAN is <IN_PAN_1>.']);
+
+    Route::get('/chat', fn () => (new SupportAgent(['restoreResponse' => true]))->stream('PAN ABCPE1234F')->usingVercelDataProtocol());
+
+    $body = $this->get('/chat')->streamedContent();
+
+    expect($body)->toContain('ABCPE1234F')->not->toContain('IN_PAN_1');
+});

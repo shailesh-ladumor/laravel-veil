@@ -51,7 +51,7 @@ php artisan veil:scan "Call me on 98765 43210" --min=0
   Some values are replaced by placeholders such as <IN_PAN_1>. Copy them exactly as written.
   ```
 
-- **Streaming.** Streamed deltas keep placeholders; see [Laravel AI SDK](laravel-ai.md#streaming).
+- **Streaming.** Turn on `restoreResponse` in the middleware, or use `Veil::unmaskStream()`; see [Laravel AI SDK](laravel-ai.md#streaming).
 
 ## "No country pack is registered for [XX]"
 

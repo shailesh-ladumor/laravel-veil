@@ -75,7 +75,7 @@ new MaskPersonalData(
 
 ### `restoreResponse`
 
-Puts real values back into the reply text and structured output before your app sees them, so `$response->text` is ready to show.
+Puts real values back into the reply text and structured output before your app sees them, so `$response->text` is ready to show. Streamed replies are restored while they stream: see [Streaming](#streaming).
 
 Without it, the reply keeps its placeholders and you restore it yourself, for example only when showing it:
 
@@ -156,12 +156,21 @@ You may need that if your own tests call `ConversationTitleAgent::fake()` direct
 
 ## Streaming
 
-Masking works the same for `->stream()`. But text deltas are sent to the browser as the model produces them, so they contain placeholders: `restoreResponse` only restores the final, complete response. Options:
+With `restoreResponse: true`, streamed replies are restored too, while they stream. The browser receives real values, never placeholders:
 
-- buffer the stream on the server and send `Veil::unmask($text, vault: …)` once it is complete, or
-- stream the deltas as they are, then replace the streamed text with the restored final response when the stream ends.
+```php
+Route::post('/chat/{conversation}', function (Request $request, Conversation $conversation) {
+    return (new SupportAgent($conversation->id))
+        ->stream($request->string('message'))
+        ->usingVercelDataProtocol();
+});
+```
 
-Restoring placeholders split across chunks is on the roadmap.
+Text deltas pass through as they arrive. When a delta could be the start of a placeholder (`<IN_`), Veil holds back just that part until the next delta shows what it is, then releases the real value. A placeholder split over several deltas, reformatted by the model (`< in pan 1 >`) or HTML-escaped (`&lt;IN_PAN_1&gt;`) is still restored, and anything held back is released before the text ends. Plain text is never delayed.
+
+The final `$stream->text` and the remembered conversation get the restored text as well.
+
+Without `restoreResponse`, deltas keep their placeholders and you can restore them yourself with [`Veil::unmaskStream()`](usage.md#streamed-replies).
 
 ## Middleware order
 

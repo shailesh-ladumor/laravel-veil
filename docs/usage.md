@@ -206,6 +206,35 @@ $messages = $conversation->messages->map(fn ($message) => [
 ])->all();
 ```
 
+### Streamed replies
+
+A streamed reply arrives in chunks, and a placeholder can be split across them (`"<IN_"`, `"PAN_1>"`). `Veil::unmaskStream()` restores the chunks as they come and holds back only what could be the start of a placeholder:
+
+```php
+return response()->stream(function () use ($chunks, $vault) {
+    // $chunks: any iterable of text chunks from your AI provider
+
+    foreach (Veil::unmaskStream($chunks, vault: $vault) as $text) {
+        echo $text;
+        flush();
+    }
+});
+```
+
+For more control, push chunks yourself:
+
+```php
+$unmasker = Veil::streamUnmasker($vault);
+
+foreach ($chunks as $chunk) {
+    echo $unmasker->push($chunk);   // restored text that is safe to show now
+}
+
+echo $unmasker->flush();            // whatever was still held back
+```
+
+The vault is read once per stream. Using the Laravel AI SDK? Its middleware does this for you: see [Streaming](laravel-ai.md#streaming).
+
 ### A queued job
 
 The default cache vault works across requests, workers and servers (as long as they share the cache store), so you can mask in a controller and unmask in a job:

@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Facade;
 /**
  * @method static \Ladumor\Veil\Detection\MaskResult mask(string $text, ?string $vault = null, ?string $mode = null)
  * @method static string unmask(string $text, string $vault)
+ * @method static \Ladumor\Veil\Streaming\StreamUnmasker streamUnmasker(string $vault)
+ * @method static \Generator<int, string> unmaskStream(iterable<string> $chunks, string $vault)
  * @method static list<\Ladumor\Veil\Detection\Finding> scan(string $text)
  * @method static void forget(string $vault)
  * @method static \Ladumor\Veil\Veil extend(string $code, string|\Ladumor\Veil\Contracts\CountryPack $pack)
