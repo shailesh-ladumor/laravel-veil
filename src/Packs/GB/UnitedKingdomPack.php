@@ -19,6 +19,7 @@ final class UnitedKingdomPack implements CountryPack
             new NinoDetector,
             new UtrDetector,
             new SortCodeDetector,
+            new PhoneDetector,
         ];
     }
 }

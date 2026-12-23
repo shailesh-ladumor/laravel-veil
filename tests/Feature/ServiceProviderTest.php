@@ -9,9 +9,9 @@ it('merges the package config', function (): void {
 });
 
 it('keeps built-in packs available when an older published config does not list them', function (): void {
-    $veil = $this->veil(['countries' => ['GB', 'BR', 'ID'], 'packs' => ['IN' => IndiaPack::class]]);
+    $veil = $this->veil(['countries' => ['GB', 'BR', 'ID', 'FR', 'NL', 'TR', 'AU'], 'packs' => ['IN' => IndiaPack::class]]);
 
-    expect($veil->countries())->toBe(['GB', 'BR', 'ID'])
+    expect($veil->countries())->toBe(['GB', 'BR', 'ID', 'FR', 'NL', 'TR', 'AU'])
         ->and(array_map(fn ($f) => $f->type, $veil->scan('NI number AB 12 34 56 C, CPF 123.456.789-09')))->toBe(['GB_NINO', 'BR_CPF'])
         ->and($veil->isValid('ID_NPWP', '01.234.567.4-901.000'))->toBeTrue();
 });

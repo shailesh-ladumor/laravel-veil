@@ -19,6 +19,7 @@ final class BrazilPack implements CountryPack
             new CpfDetector,
             new CnpjDetector,
             new PixDetector,
+            new PhoneDetector,
         ];
     }
 }

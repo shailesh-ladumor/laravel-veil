@@ -6,6 +6,7 @@ use Ladumor\Veil\Facades\Veil;
 use Ladumor\Veil\Packs\BR\BrazilPack;
 use Ladumor\Veil\Packs\BR\CnpjDetector;
 use Ladumor\Veil\Packs\BR\CpfDetector;
+use Ladumor\Veil\Packs\BR\PhoneDetector;
 use Ladumor\Veil\Packs\BR\PixDetector;
 use Ladumor\Veil\Tests\Support\Fake;
 
@@ -13,7 +14,7 @@ beforeEach(fn () => $this->veil(['countries' => ['BR']]));
 
 it('exposes its code and detectors', function (): void {
     expect((new BrazilPack)->code())->toBe('BR')
-        ->and(array_map(fn ($d) => $d->type(), (new BrazilPack)->detectors()))->toBe(['BR_CPF', 'BR_CNPJ', 'BR_PIX']);
+        ->and(array_map(fn ($d) => $d->type(), (new BrazilPack)->detectors()))->toBe(['BR_CPF', 'BR_CNPJ', 'BR_PIX', 'BR_PHONE']);
 });
 
 describe('BR_CPF', function (): void {
@@ -85,6 +86,22 @@ describe('BR_PIX', function (): void {
             ->and((new PixDetector)->isValid('123e4567e89b42d3a456426614174000'))->toBeFalse()
             ->and((new PixDetector)->isValid('00000000-0000-0000-0000-000000000000'))->toBeFalse();
     });
+});
+
+describe('BR_PHONE', function (): void {
+    it('finds mobiles and landlines in the usual formats', function (string $number): void {
+        expect(found("Me liga no {$number} amanhã")['BR_PHONE'] ?? [])->toBe([$number]);
+    })->with(['+55 11 91234-5678', '+5511912345678', '0055 11 91234 5678', '(11) 91234-5678', '(011) 91234-5678', '11 91234-5678', '(21) 3456-7890', '21 3456 7890']);
+
+    it('needs a context word for a bare run of digits', function (): void {
+        expect(detect(new PhoneDetector, 'x 11912345678')[0]->confidence)->toBe(0.5)
+            ->and(found('pedido 11912345678'))->toBe([])
+            ->and(found('celular 11912345678')['BR_PHONE'] ?? [])->toBe(['11912345678']);
+    });
+
+    it('rejects area codes with 0, mobiles without the 9 and wrong lengths', function (string $number): void {
+        expect((new PhoneDetector)->isValid($number))->toBeFalse();
+    })->with(['(10) 91234-5678', '(11) 81234-5678', '(11) 61234-567', '(11) 91234-567', '(11) 912345-6789']);
 });
 
 it('masks a mixed Brazilian message', function (): void {

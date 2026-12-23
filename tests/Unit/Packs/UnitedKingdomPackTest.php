@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Ladumor\Veil\Facades\Veil;
 use Ladumor\Veil\Packs\GB\NinoDetector;
+use Ladumor\Veil\Packs\GB\PhoneDetector;
 use Ladumor\Veil\Packs\GB\SortCodeDetector;
 use Ladumor\Veil\Packs\GB\UnitedKingdomPack;
 use Ladumor\Veil\Packs\GB\UtrDetector;
@@ -13,7 +14,7 @@ beforeEach(fn () => $this->veil(['countries' => ['GB']]));
 
 it('exposes its code and detectors', function (): void {
     expect((new UnitedKingdomPack)->code())->toBe('GB')
-        ->and(array_map(fn ($d) => $d->type(), (new UnitedKingdomPack)->detectors()))->toBe(['GB_NINO', 'GB_UTR', 'GB_SORT_CODE']);
+        ->and(array_map(fn ($d) => $d->type(), (new UnitedKingdomPack)->detectors()))->toBe(['GB_NINO', 'GB_UTR', 'GB_SORT_CODE', 'GB_PHONE']);
 });
 
 describe('GB_NINO', function (): void {
@@ -86,6 +87,23 @@ describe('GB_SORT_CODE', function (): void {
             ->and((new SortCodeDetector)->isValid('12-34-5'))->toBeFalse()
             ->and((new SortCodeDetector)->isValid('00-00-00'))->toBeFalse();
     });
+});
+
+describe('GB_PHONE', function (): void {
+    it('finds mobiles and international numbers in the usual formats', function (string $number): void {
+        expect(found("Reach me on {$number} today")['GB_PHONE'] ?? [])->toBe([$number]);
+    })->with(['+44 7700 900123', '+447700900123', '0044 7700 900123', '07700 900123', '07700-900-123', '+44 (0)20 7946 0018', '+44 20 7946 0018', '(020) 7946 0018', '(01632) 960 001']);
+
+    it('scores national landlines 0.5 without a context word', function (): void {
+        expect(detect(new PhoneDetector, 'x 020 7946 0018')[0]->confidence)->toBe(0.5)
+            ->and(found('x 020 7946 0018'))->toBe([])
+            ->and(found('Tel: 020 7946 0018')['GB_PHONE'] ?? [])->toBe(['020 7946 0018'])
+            ->and(detect(new PhoneDetector, 'x 07700 900123')[0]->confidence)->toBe(0.7);
+    });
+
+    it('rejects wrong lengths, premium and freephone ranges and unknown prefixes', function (string $number): void {
+        expect((new PhoneDetector)->isValid($number))->toBeFalse();
+    })->with(['07700 90012', '07700 9001234', '0800 123 4567', '0909 879 0000', '+44 0207 946 0018', '+1 415 555 0132']);
 });
 
 it('masks a mixed British message', function (): void {

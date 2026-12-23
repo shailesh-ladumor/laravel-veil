@@ -12,8 +12,12 @@ use Ladumor\Veil\Checksums\Verhoeff;
 use Ladumor\Veil\Detectors\Global\IbanDetector;
 use Ladumor\Veil\Packs\BR\CnpjDetector;
 use Ladumor\Veil\Packs\BR\CpfDetector;
+use Ladumor\Veil\Packs\FR\NirDetector;
 use Ladumor\Veil\Packs\GB\UtrDetector;
 use Ladumor\Veil\Packs\ID\NikDetector;
+use Ladumor\Veil\Packs\NL\BsnDetector;
+use Ladumor\Veil\Packs\TR\TcKimlikDetector;
+use Ladumor\Veil\Packs\TR\VknDetector;
 use Ladumor\Veil\Packs\US\EinDetector;
 
 /**
@@ -164,6 +168,100 @@ final class Fake
     private static function pick(string $chars): string
     {
         return $chars[mt_rand(0, strlen($chars) - 1)];
+    }
+
+    public static function nir(string $department = '75'): string
+    {
+        $base = (string) mt_rand(1, 2).sprintf('%02d%02d', mt_rand(0, 99), mt_rand(1, 12)).$department.self::digits(6, leadingNonZero: true);
+
+        return $base.NirDetector::key($base);
+    }
+
+    public static function siren(): string
+    {
+        $payload = self::digits(8, leadingNonZero: true);
+
+        return $payload.Luhn::checkCharacter($payload);
+    }
+
+    public static function siret(): string
+    {
+        do {
+            $payload = self::siren().self::digits(4);
+        } while (str_starts_with($payload, '356000000'));
+
+        return $payload.Luhn::checkCharacter($payload);
+    }
+
+    public static function bsn(): string
+    {
+        do {
+            $number = self::digits(9, leadingNonZero: true);
+        } while (BsnDetector::checksum($number) !== 0);
+
+        return $number;
+    }
+
+    public static function tckn(): string
+    {
+        $payload = self::digits(9, leadingNonZero: true);
+
+        return $payload.TcKimlikDetector::checkDigits($payload);
+    }
+
+    public static function vkn(): string
+    {
+        $payload = self::digits(9);
+
+        return $payload.VknDetector::checkDigit($payload);
+    }
+
+    public static function tfn(): string
+    {
+        $weights = [1, 4, 3, 7, 5, 8, 6, 9, 10];
+
+        do {
+            $number = self::digits(9, leadingNonZero: true);
+            $sum = 0;
+
+            foreach (str_split($number) as $i => $digit) {
+                $sum += (int) $digit * $weights[$i];
+            }
+        } while ($sum % 11 !== 0);
+
+        return $number;
+    }
+
+    public static function abn(): string
+    {
+        $weights = [10, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19];
+
+        do {
+            $number = self::digits(11, leadingNonZero: true);
+            $sum = 0;
+
+            foreach (str_split($number) as $i => $digit) {
+                $sum += ((int) $digit - ($i === 0 ? 1 : 0)) * $weights[$i];
+            }
+        } while ($sum % 89 !== 0);
+
+        return substr($number, 0, 2).' '.substr($number, 2, 3).' '.substr($number, 5, 3).' '.substr($number, 8);
+    }
+
+    /**
+     * Card number and issue number, e.g. "2123 45670 1" (no IRN).
+     */
+    public static function medicare(): string
+    {
+        $weights = [1, 3, 7, 9, 1, 3, 7, 9];
+        $payload = (string) mt_rand(2, 6).self::digits(7);
+        $sum = 0;
+
+        foreach (str_split($payload) as $i => $digit) {
+            $sum += (int) $digit * $weights[$i];
+        }
+
+        return substr($payload, 0, 4).' '.substr($payload, 4).($sum % 10).' '.mt_rand(1, 9);
     }
 
     public static function inMobile(): string

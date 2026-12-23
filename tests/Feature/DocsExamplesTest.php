@@ -60,6 +60,41 @@ it('identifier examples for GB, BR and ID', function (string $text, string $type
     ['pix 123e4567-e89b-42d3-a456-426614174000', 'BR_PIX', 0.85],
     ['NIK 3201014101900001', 'ID_NIK', 0.85],
     ['x 01.234.567.4-901.000', 'ID_NPWP', 0.95],
+    ['x +44 7700 900123', 'GB_PHONE', 0.7],
+    ['x +55 11 91234-5678', 'BR_PHONE', 0.7],
+    ['x +62 812-3456-7890', 'ID_PHONE', 0.7],
+]);
+
+it('identifier examples for FR, NL, TR and AU', function (string $text, string $type, float $conf) {
+    $f = $this->veil(['countries' => ['FR', 'NL', 'TR', 'AU']])->scan($text);
+    expect($f)->toHaveCount(1)->and($f[0]->type)->toBe($type)->and($f[0]->confidence)->toBe($conf);
+})->with([
+    ['x 2 95 10 99 126 111 93', 'FR_NIR', 0.95],
+    ['SIREN 732 829 320', 'FR_SIREN', 1.0],
+    ['SIRET 732 829 320 00074', 'FR_SIRET', 1.0],
+    ['BSN 1234.56.782', 'NL_BSN', 1.0],
+    ['KvK 12345678', 'NL_KVK', 0.85],
+    ['x 10000000146', 'TR_TCKN', 0.95],
+    ['VKN 4540536920', 'TR_VKN', 1.0],
+    ['TFN 123 456 782', 'AU_TFN', 1.0],
+    ['x 51 824 753 556', 'AU_ABN', 0.95],
+    ['Medicare 2123 45670 1', 'AU_MEDICARE', 1.0],
+]);
+
+it('keeps every pack apart when all are enabled', function (string $text, string $type) {
+    $f = $this->veil(['countries' => array_keys(Ladumor\Veil\Veil::BUILT_IN_PACKS)])->scan($text);
+    expect(array_map(fn ($x) => $x->type, $f))->toBe([$type]);
+})->with([
+    ['x 3486 1770 0978', 'IN_AADHAAR'],
+    ['x 88735496204', 'DE_TAX_ID'],
+    ['x 123.456.789-09', 'BR_CPF'],
+    ['x 10000000146', 'TR_TCKN'],
+    ['x 295109912611193', 'FR_NIR'],
+    ['x 51 824 753 556', 'AU_ABN'],
+    ['x +44 7700 900123', 'GB_PHONE'],
+    ['x +55 11 91234-5678', 'BR_PHONE'],
+    ['x +62 812-3456-7890', 'ID_PHONE'],
+    ['x 4111 1111 1111 1111', 'CREDIT_CARD'],
 ]);
 
 it('usage examples', function () {

@@ -25,5 +25,5 @@ Veil *helps* you meet data-minimisation duties under laws such as the GDPR, Indi
 
 ## Roadmap
 
-- **Next:** France (NIR, SIREN/SIRET), Netherlands (BSN, KvK), Turkey (TC Kimlik, VKN), Australia (TFN, ABN, Medicare); phone numbers for the United Kingdom, Brazil and Indonesia.
+- **Next:** phone numbers for France, the Netherlands, Turkey and Australia; more countries (Spain, Italy, Mexico, Canada) as packs or contributions.
 - **Later:** optional names/addresses via a pluggable NER or LLM detector, a Laravel Pulse card, a Filament plugin.

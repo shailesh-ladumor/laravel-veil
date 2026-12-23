@@ -61,6 +61,7 @@ The masked Aadhaar form `XXXX XXXX 1234` is never detected again. A PAN inside a
 | `GB_NINO` | `AB123456C`, `AB 12 34 56 C` (upper case) | Prefix letters allowed by HMRC (no D, F, I, Q, U, V; second letter not O; not BG, GB, KN, NK, NT, TN, ZZ), suffix A–D | 0.7 / 0.85 | `AB 12 34 56 C` |
 | `GB_UTR` | 10 digits; `12345 67890`; optional trailing `K` | First digit is a check digit over the other nine | context required (1.0) | `UTR 1955839661` |
 | `GB_SORT_CODE` | `12-34-56`, `12 34 56`, `123456` | Format, not `000000` | context required (0.85) | `sort code 12-34-56` |
+| `GB_PHONE` | `+44 7700 900123`, `+44 (0)20 7946 0018`, `0044 …`, `07700 900123`, `(020) 7946 0018` | Mobile `07` + 9 digits; `02`/`03` + 8; `01` + 7–8 | 0.7 for +44, mobiles or a bracketed area code / 0.85; other national numbers 0.5 | `+44 7700 900123` |
 
 ## Brazil (`BR`)
 
@@ -69,6 +70,7 @@ The masked Aadhaar form `XXXX XXXX 1234` is never detected again. A PAN inside a
 | `BR_CPF` | `000.000.000-00` or 11 digits | Two mod 11 check digits, not one repeated digit | 0.95 / 1.0 | `123.456.789-09` |
 | `BR_CNPJ` | `00.000.000/0000-00` or 14 characters; the first 12 may be letters (alphanumeric CNPJ, from July 2026) | Two mod 11 check digits (letters count as ASCII − 48) | 0.95 / 1.0; alphanumeric without dots or slash: context required | `11.222.333/0001-81`, `12.ABC.345/01DE-35` |
 | `BR_PIX` | Random Pix key (UUID), any case | UUID format | context required (0.85) | `pix 123e4567-e89b-42d3-a456-426614174000` |
+| `BR_PHONE` | `+55 11 91234-5678`, `(11) 91234-5678`, `(011) …`, `21 3456-7890` | Area code without 0; mobile `9` + 8 digits, landline 8 digits starting 2–5 | 0.7 / 0.85; bare digits 0.5 | `(11) 91234-5678` |
 
 Pix keys that are a CPF, CNPJ or e-mail address are found by those detectors. A CNPJ is reported as the CNPJ only, never as a CPF inside it.
 
@@ -78,8 +80,41 @@ Pix keys that are a CPF, CNPJ or e-mail address are found by those detectors. A 
 |---|---|---|---|---|
 | `ID_NIK` | 16 digits | Province code, regency and district not `00`, birth date `DDMMYY` (day + 40 for women), serial not `0000` | context required (0.85) | `NIK 3201014101900001` |
 | `ID_NPWP` | `01.234.567.8-901.000`, 15 digits, or 16 digits with a leading `0` | Luhn check in the 9th digit | 0.95 / 1.0; without dots: context required | `01.234.567.4-901.000` |
+| `ID_PHONE` | `+62 812-3456-7890`, `0062 …`, `0812 3456 7890` | Mobile: `8` + 8–11 digits (landlines are not detected) | 0.7 / 0.85 | `0812 3456 7890` |
 
 There is no check digit in a NIK, and some 16-digit NIKs also pass the card check: those are still masked, but labelled `CREDIT_CARD`. Individuals now use their NIK as NPWP; that form is found as `ID_NIK`.
+
+## France (`FR`)
+
+| Type | Accepted forms | Check | Score | Example |
+|---|---|---|---|---|
+| `FR_NIR` | 15 characters, `1 85 05 78 006 084 36` or compact; department `2A`/`2B` | First digit 1, 2, 3, 4, 7 or 8; key = 97 − (number mod 97), with 2A/2B as 19/18 | 0.95 / 1.0 | `2 95 10 99 126 111 93` |
+| `FR_SIREN` | 9 digits, `732 829 320` | Luhn | context required (1.0) | `SIREN 732 829 320` |
+| `FR_SIRET` | 14 digits, `732 829 320 00074` | Luhn over the SIREN and the whole number (La Poste: digit sum mod 5) | context required (1.0) | `SIRET 732 829 320 00074` |
+
+A SIRET is reported as the SIRET only, never as the SIREN inside it.
+
+## Netherlands (`NL`)
+
+| Type | Accepted forms | Check | Score | Example |
+|---|---|---|---|---|
+| `NL_BSN` | `123456782`, `1234.56.782`, `123 456 782` | 11-proof | context required (1.0) | `BSN 123456782` |
+| `NL_KVK` | 8 digits | Format | context required (0.85) | `KvK 12345678` |
+
+## Turkey (`TR`)
+
+| Type | Accepted forms | Check | Score | Example |
+|---|---|---|---|---|
+| `TR_TCKN` | 11 digits, first not 0 | Two check digits | 0.95 / 1.0 | `10000000146` |
+| `TR_VKN` | 10 digits | Check digit | context required (1.0) | `VKN 4540536920` |
+
+## Australia (`AU`)
+
+| Type | Accepted forms | Check | Score | Example |
+|---|---|---|---|---|
+| `AU_TFN` | 9 digits, `123 456 782` (8-digit TFNs are not detected) | Weighted sum mod 11 | context required (1.0) | `TFN 123 456 782` |
+| `AU_ABN` | `51 824 753 556`, or 11 digits | Weighted sum mod 89 | 0.95 / 1.0; without spaces: context required | `51 824 753 556` |
+| `AU_MEDICARE` | `2123 45670 1`, optional IRN (`2123 45670 1/1`) | First digit 2–6, check digit in 9th place | context required (1.0) | `Medicare 2123 45670 1` |
 
 ## Default context words
 
@@ -114,6 +149,19 @@ Matched case-insensitively, as whole words, within about 40 characters before or
 | `BR_PIX` | pix, chave pix, chave aleatória, chave aleatoria, chave |
 | `ID_NIK` | nik, nomor induk kependudukan, ktp, e-ktp, no ktp, nomor ktp, kartu tanda penduduk |
 | `ID_NPWP` | npwp, nomor pokok wajib pajak, wajib pajak, nomor pajak |
+| `GB_PHONE` | phone, tel, telephone, mobile, mob, call, ring, text, sms, contact, whatsapp, landline |
+| `BR_PHONE` | telefone, tel, fone, celular, cel, whatsapp, zap, contato, ligar, ligue, phone, mobile |
+| `ID_PHONE` | telepon, telp, tlp, hp, no hp, nomor hp, ponsel, handphone, wa, whatsapp, hubungi, kontak, phone, mobile |
+| `FR_NIR` | nir, numéro de sécurité sociale, numero de securite sociale, sécurité sociale, securite sociale, sécu, insee, numéro insee, carte vitale, n° ss, social security |
+| `FR_SIREN` | siren, n° siren, numéro siren, numero siren, rcs |
+| `FR_SIRET` | siret, n° siret, numéro siret, numero siret |
+| `NL_BSN` | bsn, burgerservicenummer, burger service nummer, sofinummer, sofi-nummer, citizen service number |
+| `NL_KVK` | kvk, kvk-nummer, kvk nummer, kvknummer, kamer van koophandel, handelsregister, chamber of commerce |
+| `TR_TCKN` | tc kimlik, t.c. kimlik, tc kimlik no, kimlik no, kimlik numarası, kimlik numarasi, tckn, tc no, t.c. no, nüfus, turkish id |
+| `TR_VKN` | vkn, vergi kimlik, vergi kimlik no, vergi no, vergi numarası, vergi numarasi, tax id, tax number |
+| `AU_TFN` | tfn, tax file number, tax file no, tax file |
+| `AU_ABN` | abn, australian business number, business number |
+| `AU_MEDICARE` | medicare, medicare card, medicare number, medicare no |
 
 ## When findings overlap
 

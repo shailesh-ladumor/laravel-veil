@@ -18,6 +18,7 @@ final class IndonesiaPack implements CountryPack
         return [
             new NikDetector,
             new NpwpDetector,
+            new PhoneDetector,
         ];
     }
 }

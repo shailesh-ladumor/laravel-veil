@@ -8,6 +8,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - Streaming unmask: `restoreResponse: true` in the Laravel AI SDK middleware now restores streamed text deltas as they arrive, including placeholders split across deltas.
 - `Veil::unmaskStream()` and `Veil::streamUnmasker()` restore any stream of text chunks.
+- Phone numbers for the United Kingdom (`GB_PHONE`), Brazil (`BR_PHONE`) and Indonesia (`ID_PHONE`, mobiles).
+- France pack (`FR`): `FR_NIR`, `FR_SIREN`, `FR_SIRET`.
+- Netherlands pack (`NL`): `NL_BSN`, `NL_KVK`.
+- Turkey pack (`TR`): `TR_TCKN`, `TR_VKN`.
+- Australia pack (`AU`): `AU_TFN`, `AU_ABN`, `AU_MEDICARE`.
+- Validation rules for every new type, such as `veil:fr.nir`, `veil:nl.bsn` and `veil:au.abn`.
 
 ## [0.3.0] - 2026-12-23
 

@@ -6,13 +6,14 @@ use Ladumor\Veil\Facades\Veil;
 use Ladumor\Veil\Packs\ID\IndonesiaPack;
 use Ladumor\Veil\Packs\ID\NikDetector;
 use Ladumor\Veil\Packs\ID\NpwpDetector;
+use Ladumor\Veil\Packs\ID\PhoneDetector;
 use Ladumor\Veil\Tests\Support\Fake;
 
 beforeEach(fn () => $this->veil(['countries' => ['ID']]));
 
 it('exposes its code and detectors', function (): void {
     expect((new IndonesiaPack)->code())->toBe('ID')
-        ->and(array_map(fn ($d) => $d->type(), (new IndonesiaPack)->detectors()))->toBe(['ID_NIK', 'ID_NPWP']);
+        ->and(array_map(fn ($d) => $d->type(), (new IndonesiaPack)->detectors()))->toBe(['ID_NIK', 'ID_NPWP', 'ID_PHONE']);
 });
 
 describe('ID_NIK', function (): void {
@@ -76,6 +77,21 @@ describe('ID_NPWP', function (): void {
             ->and($detector->isValid('00.000.000.0-000.000'))->toBeFalse()
             ->and($detector->isValid('11234567490100000'))->toBeFalse();
     });
+});
+
+describe('ID_PHONE', function (): void {
+    it('finds mobiles in the usual formats', function (string $number): void {
+        expect(found("Hubungi saya di {$number} ya")['ID_PHONE'] ?? [])->toBe([$number]);
+    })->with(['+62 812-3456-7890', '+6281234567890', '0062 812 3456 7890', '0812 3456 7890', '0812-3456-789', '081234567890', '+62 821 1234 5678']);
+
+    it('scores 0.85 with a context word', function (): void {
+        expect(detect(new PhoneDetector, 'No HP: 0812 3456 7890')[0]->confidence)->toBe(0.85)
+            ->and(detect(new PhoneDetector, 'x 0812 3456 7890')[0]->confidence)->toBe(0.7);
+    });
+
+    it('rejects landlines, 080 and wrong lengths', function (string $number): void {
+        expect((new PhoneDetector)->isValid($number))->toBeFalse();
+    })->with(['021 1234 5678', '0801 2345 6789', '0812 345', '0812 3456 7890 123']);
 });
 
 it('masks a mixed Indonesian message', function (): void {

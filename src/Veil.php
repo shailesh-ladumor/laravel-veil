@@ -19,11 +19,15 @@ use Ladumor\Veil\Detectors\Global\EmailDetector;
 use Ladumor\Veil\Detectors\Global\IbanDetector;
 use Ladumor\Veil\Detectors\Global\IpAddressDetector;
 use Ladumor\Veil\Exceptions\VeilException;
+use Ladumor\Veil\Packs\AU\AustraliaPack;
 use Ladumor\Veil\Packs\BR\BrazilPack;
 use Ladumor\Veil\Packs\DE\GermanyPack;
+use Ladumor\Veil\Packs\FR\FrancePack;
 use Ladumor\Veil\Packs\GB\UnitedKingdomPack;
 use Ladumor\Veil\Packs\ID\IndonesiaPack;
 use Ladumor\Veil\Packs\IN\IndiaPack;
+use Ladumor\Veil\Packs\NL\NetherlandsPack;
+use Ladumor\Veil\Packs\TR\TurkeyPack;
 use Ladumor\Veil\Packs\US\UnitedStatesPack;
 use Ladumor\Veil\Streaming\StreamUnmasker;
 
@@ -61,6 +65,10 @@ final class Veil
         'GB' => UnitedKingdomPack::class,
         'BR' => BrazilPack::class,
         'ID' => IndonesiaPack::class,
+        'FR' => FrancePack::class,
+        'NL' => NetherlandsPack::class,
+        'TR' => TurkeyPack::class,
+        'AU' => AustraliaPack::class,
     ];
 
     /** @var array<string, class-string<CountryPack>|CountryPack> */
