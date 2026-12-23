@@ -18,9 +18,15 @@ it('lists the findings and the masked text', function (): void {
 
 it('uses the given countries instead of the configured ones', function (): void {
     $this->artisan('veil:scan', ['text' => 'NI number AB 12 34 56 C', '--country' => ['GB']])
-        ->expectsOutputToContain('GB')
+        ->expectsTable(['Type', 'Value', 'Position', 'Confidence'], [
+            ['GB_NINO', 'AB 12 34 56 C', '10-23', '0.85'],
+        ])
         ->expectsOutputToContain('NI number <GB_NINO_1>')
         ->assertSuccessful();
+
+    Artisan::call('veil:scan', ['text' => 'x', '--country' => ['GB', 'BR'], '--json' => true]);
+
+    expect(json_decode(Artisan::output(), true)['countries'])->toBe(['GB', 'BR']);
 });
 
 it('says when nothing is found and lowers the threshold with --min', function (): void {
