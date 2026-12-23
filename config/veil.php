@@ -1,7 +1,10 @@
 <?php
 
 declare(strict_types=1);
+use Ladumor\Veil\Packs\BR\BrazilPack;
 use Ladumor\Veil\Packs\DE\GermanyPack;
+use Ladumor\Veil\Packs\GB\UnitedKingdomPack;
+use Ladumor\Veil\Packs\ID\IndonesiaPack;
 use Ladumor\Veil\Packs\IN\IndiaPack;
 use Ladumor\Veil\Packs\US\UnitedStatesPack;
 
@@ -12,8 +15,9 @@ return [
     | Countries
     |--------------------------------------------------------------------------
     |
-    | The country packs to enable, by ISO 3166-1 alpha-2 code. Each code must
-    | have a matching entry in "packs" below.
+    | The country packs to enable, by ISO 3166-1 alpha-2 code.
+    | Built in: IN (India), US (United States), DE (Germany),
+    | GB (United Kingdom), BR (Brazil), ID (Indonesia).
     |
     */
 
@@ -36,7 +40,8 @@ return [
     | Country packs
     |--------------------------------------------------------------------------
     |
-    | Code => class implementing Ladumor\Veil\Contracts\CountryPack. Add your own here.
+    | Code => class implementing Ladumor\Veil\Contracts\CountryPack. Add your own
+    | here. Built-in packs work even if they are missing from this list.
     |
     */
 
@@ -44,6 +49,9 @@ return [
         'IN' => IndiaPack::class,
         'US' => UnitedStatesPack::class,
         'DE' => GermanyPack::class,
+        'GB' => UnitedKingdomPack::class,
+        'BR' => BrazilPack::class,
+        'ID' => IndonesiaPack::class,
     ],
 
     /*

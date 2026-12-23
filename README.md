@@ -14,7 +14,7 @@ AI sees   : "My PAN is <IN_PAN_1> and email is <EMAIL_1>"
 AI replies: "I noted <IN_PAN_1>."  →  you get "I noted ABCPE1234F."
 ```
 
-It runs offline (regex + checksums, no API calls) and supports India, the United States and Germany, plus e-mails, cards and IBANs everywhere.
+It runs offline (regex + checksums, no API calls) and supports India, the United States, Germany, the United Kingdom, Brazil and Indonesia, plus e-mails, cards and IBANs everywhere.
 
 ## Install
 
@@ -55,6 +55,12 @@ public function middleware(): array
 {
     return [new \Ladumor\Veil\Ai\MaskPersonalData(vault: "chat:{$this->id}", restoreResponse: true)];
 }
+```
+
+See what Veil finds in any text, straight from the terminal:
+
+```bash
+php artisan veil:scan "My PAN is ABCPE1234F and email is a@b.com"
 ```
 
 ## Documentation

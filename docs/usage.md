@@ -114,6 +114,35 @@ if (in_array('IN_AADHAAR', $types, true)) {
 }
 ```
 
+### From the terminal
+
+`veil:scan` runs the same scan and shows the masked text. It uses a throwaway vault, so it never touches stored conversations.
+
+```bash
+php artisan veil:scan "My PAN is ABCPE1234F and email is a@b.com"
+```
+
+```
+  Countries ........................................... IN, US, DE
+
++--------+------------+----------+------------+
+| Type   | Value      | Position | Confidence |
++--------+------------+----------+------------+
+| IN_PAN | ABCPE1234F | 10-20    | 0.85       |
+| EMAIL  | a@b.com    | 34-41    | 0.95       |
++--------+------------+----------+------------+
+
+  My PAN is <IN_PAN_1> and email is <EMAIL_1>
+```
+
+| Option | What it does |
+|---|---|
+| `--country=GB --country=BR` | Use these packs instead of the configured ones |
+| `--min=0` | Show findings below `min_confidence` too |
+| `--json` | Print the findings and the masked text as JSON |
+
+Leave out the text to read it from standard input: `cat message.txt | php artisan veil:scan`.
+
 ## The mask result
 
 `Veil::mask()` returns a `Ladumor\Veil\Detection\MaskResult`:

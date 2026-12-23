@@ -8,7 +8,7 @@ Publish the file with `php artisan vendor:publish --tag="veil-config"`. Every ke
 'countries' => ['IN', 'US', 'DE'],
 ```
 
-The country packs to run, by ISO 3166-1 alpha-2 code. Each must have an entry in `packs`. Enable only what you need: every extra pack is another chance of a false positive.
+The country packs to run, by ISO 3166-1 alpha-2 code. Built in: `IN` (India), `US` (United States), `DE` (Germany), `GB` (United Kingdom), `BR` (Brazil), `ID` (Indonesia). Your own packs need an entry in `packs`. Enable only what you need: every extra pack is another chance of a false positive.
 
 ## `global`
 
@@ -25,10 +25,13 @@ Detectors that run whatever the countries. Available: `email`, `credit_card`, `i
     'IN' => \Ladumor\Veil\Packs\IN\IndiaPack::class,
     'US' => \Ladumor\Veil\Packs\US\UnitedStatesPack::class,
     'DE' => \Ladumor\Veil\Packs\DE\GermanyPack::class,
+    'GB' => \Ladumor\Veil\Packs\GB\UnitedKingdomPack::class,
+    'BR' => \Ladumor\Veil\Packs\BR\BrazilPack::class,
+    'ID' => \Ladumor\Veil\Packs\ID\IndonesiaPack::class,
 ],
 ```
 
-Code => class implementing `Ladumor\Veil\Contracts\CountryPack`. Add your own packs here, or replace a built-in one with your subclass.
+Code => class implementing `Ladumor\Veil\Contracts\CountryPack`. Add your own packs here, or replace a built-in one with your subclass. Built-in packs work even when they are missing from this list, so a config published by an older version only needs the new code in `countries`.
 
 ## `mode`
 

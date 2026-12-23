@@ -13,6 +13,12 @@ php artisan tinker
 
 ## A value was not masked
 
+Start with `veil:scan`: it shows what was found, the score of each finding and the masked text. `--min=0` also shows findings below `min_confidence`, and `--country` tries other packs without changing your config.
+
+```bash
+php artisan veil:scan "Call me on 98765 43210" --min=0
+```
+
 1. **Is its country enabled?** Check `countries` in `config/veil.php`. E-mail, cards and IBANs are global.
 2. **Is it a supported type?** Names, street addresses and dates of birth are not detected. Indian passport numbers need a word such as "passport" nearby, and only the national driving licence format is detected. See [Supported identifiers](identifiers.md).
 3. **Does the check digit pass?** Typos make a number invalid, and Veil only masks valid ones. Test it: `Veil::isValid('IN_AADHAAR', '…')`.

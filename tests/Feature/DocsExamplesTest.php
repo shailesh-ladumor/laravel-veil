@@ -47,6 +47,21 @@ it('identifier examples', function (string $text, string $type, ?float $conf) {
     ['x 987 654 3210 mobile', 'IN_MOBILE', 0.85],
 ]);
 
+it('identifier examples for GB, BR and ID', function (string $text, string $type, float $conf) {
+    $f = $this->veil(['countries' => ['GB', 'BR', 'ID']])->scan($text);
+    expect($f)->toHaveCount(1)->and($f[0]->type)->toBe($type)->and($f[0]->confidence)->toBe($conf);
+})->with([
+    ['x AB 12 34 56 C', 'GB_NINO', 0.7],
+    ['UTR 1955839661', 'GB_UTR', 1.0],
+    ['sort code 12-34-56', 'GB_SORT_CODE', 0.85],
+    ['x 123.456.789-09', 'BR_CPF', 0.95],
+    ['x 11.222.333/0001-81', 'BR_CNPJ', 0.95],
+    ['x 12.ABC.345/01DE-35', 'BR_CNPJ', 0.95],
+    ['pix 123e4567-e89b-42d3-a456-426614174000', 'BR_PIX', 0.85],
+    ['NIK 3201014101900001', 'ID_NIK', 0.85],
+    ['x 01.234.567.4-901.000', 'ID_NPWP', 0.95],
+]);
+
 it('usage examples', function () {
     expect(Veil::mask('PAN ABCPE1234F', vault: 'chat:42')->text)->toBe('PAN <IN_PAN_1>')
         ->and(Veil::mask('Again ABCPE1234F, and XYZPK9876Q', vault: 'chat:42')->text)->toBe('Again <IN_PAN_1>, and <IN_PAN_2>')

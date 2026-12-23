@@ -54,6 +54,33 @@ The masked Aadhaar form `XXXX XXXX 1234` is never detected again. A PAN inside a
 | `DE_VAT` | `DE` + 9 digits; `DE 741 815 917` | First digit not 0, ISO 7064 Mod 11,10 | 0.95 / 1.0 | `DE741815917` |
 | `DE_PHONE` | `+49 30 12345678`, `+49 (0)30 1234567`, `0049 …`, `0151 23456789`, `030/1234567` | National number of 6–11 digits | 0.7 for +49 or mobile (015x–017x) / 0.85; other national numbers 0.5 | `+49 151 23456789` |
 
+## United Kingdom (`GB`)
+
+| Type | Accepted forms | Check | Score | Example |
+|---|---|---|---|---|
+| `GB_NINO` | `AB123456C`, `AB 12 34 56 C` (upper case) | Prefix letters allowed by HMRC (no D, F, I, Q, U, V; second letter not O; not BG, GB, KN, NK, NT, TN, ZZ), suffix A–D | 0.7 / 0.85 | `AB 12 34 56 C` |
+| `GB_UTR` | 10 digits; `12345 67890`; optional trailing `K` | First digit is a check digit over the other nine | context required (1.0) | `UTR 1955839661` |
+| `GB_SORT_CODE` | `12-34-56`, `12 34 56`, `123456` | Format, not `000000` | context required (0.85) | `sort code 12-34-56` |
+
+## Brazil (`BR`)
+
+| Type | Accepted forms | Check | Score | Example |
+|---|---|---|---|---|
+| `BR_CPF` | `000.000.000-00` or 11 digits | Two mod 11 check digits, not one repeated digit | 0.95 / 1.0 | `123.456.789-09` |
+| `BR_CNPJ` | `00.000.000/0000-00` or 14 characters; the first 12 may be letters (alphanumeric CNPJ, from July 2026) | Two mod 11 check digits (letters count as ASCII − 48) | 0.95 / 1.0; alphanumeric without dots or slash: context required | `11.222.333/0001-81`, `12.ABC.345/01DE-35` |
+| `BR_PIX` | Random Pix key (UUID), any case | UUID format | context required (0.85) | `pix 123e4567-e89b-42d3-a456-426614174000` |
+
+Pix keys that are a CPF, CNPJ or e-mail address are found by those detectors. A CNPJ is reported as the CNPJ only, never as a CPF inside it.
+
+## Indonesia (`ID`)
+
+| Type | Accepted forms | Check | Score | Example |
+|---|---|---|---|---|
+| `ID_NIK` | 16 digits | Province code, regency and district not `00`, birth date `DDMMYY` (day + 40 for women), serial not `0000` | context required (0.85) | `NIK 3201014101900001` |
+| `ID_NPWP` | `01.234.567.8-901.000`, 15 digits, or 16 digits with a leading `0` | Luhn check in the 9th digit | 0.95 / 1.0; without dots: context required | `01.234.567.4-901.000` |
+
+There is no check digit in a NIK, and some 16-digit NIKs also pass the card check: those are still masked, but labelled `CREDIT_CARD`. Individuals now use their NIK as NPWP; that form is found as `ID_NIK`.
+
 ## Default context words
 
 Matched case-insensitively, as whole words, within about 40 characters before or after a value. Override per type with [`context_words`](configuration.md#context_words).
@@ -79,6 +106,14 @@ Matched case-insensitively, as whole words, within about 40 characters before or
 | `DE_TAX_ID` | steuer-id, steuerid, steuer-idnr, steuer id, idnr, steueridentifikationsnummer, identifikationsnummer, steuerliche identifikationsnummer, tax id, tin |
 | `DE_VAT` | ust-idnr, ust-id, ustid, ust id, umsatzsteuer-identifikationsnummer, umsatzsteuer, vat, vat id, vat number |
 | `DE_PHONE` | telefon, tel, tel., telefonnummer, rufnummer, handy, mobil, mobilnummer, fax, phone, mobile, call, kontakt, erreichbar |
+| `GB_NINO` | national insurance, national insurance number, ni number, ni no, nino, nin |
+| `GB_UTR` | utr, unique taxpayer reference, taxpayer reference, self assessment, tax reference, hmrc |
+| `GB_SORT_CODE` | sort code, sort-code, sortcode, sort no |
+| `BR_CPF` | cpf, cadastro de pessoas físicas, cadastro de pessoa física, cadastro de pessoas fisicas |
+| `BR_CNPJ` | cnpj, cadastro nacional da pessoa jurídica, cadastro nacional da pessoa juridica |
+| `BR_PIX` | pix, chave pix, chave aleatória, chave aleatoria, chave |
+| `ID_NIK` | nik, nomor induk kependudukan, ktp, e-ktp, no ktp, nomor ktp, kartu tanda penduduk |
+| `ID_NPWP` | npwp, nomor pokok wajib pajak, wajib pajak, nomor pajak |
 
 ## When findings overlap
 

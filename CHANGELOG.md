@@ -4,6 +4,18 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- `php artisan veil:scan` shows what Veil finds in a text, with scores and the masked result (`--country`, `--min`, `--json`). It never writes to the vault.
+- United Kingdom pack (`GB`): `GB_NINO`, `GB_UTR`, `GB_SORT_CODE`.
+- Brazil pack (`BR`): `BR_CPF`, `BR_CNPJ` (including the alphanumeric CNPJ), `BR_PIX` (random keys).
+- Indonesia pack (`ID`): `ID_NIK`, `ID_NPWP` (15 and 16 digits).
+- Validation rules for every new type, such as `veil:gb.nino`, `veil:br.cpf` and `veil:id.npwp`.
+
+### Changed
+
+- Built-in packs are available even when a published config does not list them in `packs`: add the code to `countries` and it works.
+
 ## [0.2.0] - 2026-12-22
 
 ### Added

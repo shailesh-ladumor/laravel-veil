@@ -10,6 +10,10 @@ use Ladumor\Veil\Checksums\LuhnMod36;
 use Ladumor\Veil\Checksums\Mod97;
 use Ladumor\Veil\Checksums\Verhoeff;
 use Ladumor\Veil\Detectors\Global\IbanDetector;
+use Ladumor\Veil\Packs\BR\CnpjDetector;
+use Ladumor\Veil\Packs\BR\CpfDetector;
+use Ladumor\Veil\Packs\GB\UtrDetector;
+use Ladumor\Veil\Packs\ID\NikDetector;
 use Ladumor\Veil\Packs\US\EinDetector;
 
 /**
@@ -86,6 +90,80 @@ final class Fake
     public static function inDrivingLicence(string $state = 'MH', int $year = 2011): string
     {
         return $state.sprintf('%02d', mt_rand(1, 99)).$year.self::digits(7, leadingNonZero: true);
+    }
+
+    public static function nino(): string
+    {
+        do {
+            $prefix = self::pick('ABCEGHJKLMNOPRSTWXYZ').self::pick('ABCEGHJKLMNPRSTWXYZ');
+        } while (in_array($prefix, ['BG', 'GB', 'KN', 'NK', 'NT', 'TN', 'ZZ'], true));
+
+        return $prefix.' '.implode(' ', str_split(self::digits(6), 2)).' '.self::pick('ABCD');
+    }
+
+    public static function utr(): string
+    {
+        $payload = self::digits(9);
+
+        return UtrDetector::checkDigit($payload).$payload;
+    }
+
+    public static function sortCode(): string
+    {
+        return implode('-', str_split(self::digits(6, leadingNonZero: true), 2));
+    }
+
+    public static function cpf(): string
+    {
+        do {
+            $payload = self::digits(9);
+        } while (preg_match('/^(\d)\1+$/', $payload) === 1);
+
+        $cpf = $payload.CpfDetector::checkDigits($payload);
+
+        return substr($cpf, 0, 3).'.'.substr($cpf, 3, 3).'.'.substr($cpf, 6, 3).'-'.substr($cpf, 9);
+    }
+
+    public static function cnpj(bool $alphanumeric = false): string
+    {
+        $base = $alphanumeric ? self::digits(2).self::letters(3).self::digits(7) : self::digits(8, leadingNonZero: true).'0001';
+        $cnpj = $base.CnpjDetector::checkDigits($base);
+
+        return substr($cnpj, 0, 2).'.'.substr($cnpj, 2, 3).'.'.substr($cnpj, 5, 3).'/'.substr($cnpj, 8, 4).'-'.substr($cnpj, 12);
+    }
+
+    public static function pixKey(): string
+    {
+        $hex = '';
+
+        for ($i = 0; $i < 8; $i++) {
+            $hex .= sprintf('%04x', mt_rand(0, 0xFFFF));
+        }
+
+        return substr($hex, 0, 8).'-'.substr($hex, 8, 4).'-4'.substr($hex, 13, 3).'-a'.substr($hex, 17, 3).'-'.substr($hex, 20, 12);
+    }
+
+    public static function nik(bool $female = false): string
+    {
+        $day = mt_rand(1, 28) + ($female ? 40 : 0);
+
+        return NikDetector::PROVINCE_CODES[array_rand(NikDetector::PROVINCE_CODES)]
+            .sprintf('%02d%02d', mt_rand(1, 99), mt_rand(1, 99))
+            .sprintf('%02d%02d%02d', $day, mt_rand(1, 12), mt_rand(0, 99))
+            .sprintf('%04d', mt_rand(1, 9999));
+    }
+
+    public static function npwp(): string
+    {
+        $payload = self::digits(8, leadingNonZero: true);
+        $number = $payload.Luhn::checkCharacter($payload).self::digits(6);
+
+        return substr($number, 0, 2).'.'.substr($number, 2, 3).'.'.substr($number, 5, 3).'.'.$number[8].'-'.substr($number, 9, 3).'.'.substr($number, 12);
+    }
+
+    private static function pick(string $chars): string
+    {
+        return $chars[mt_rand(0, strlen($chars) - 1)];
     }
 
     public static function inMobile(): string

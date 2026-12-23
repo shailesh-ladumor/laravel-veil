@@ -18,6 +18,12 @@ use Ladumor\Veil\Detectors\Global\EmailDetector;
 use Ladumor\Veil\Detectors\Global\IbanDetector;
 use Ladumor\Veil\Detectors\Global\IpAddressDetector;
 use Ladumor\Veil\Exceptions\VeilException;
+use Ladumor\Veil\Packs\BR\BrazilPack;
+use Ladumor\Veil\Packs\DE\GermanyPack;
+use Ladumor\Veil\Packs\GB\UnitedKingdomPack;
+use Ladumor\Veil\Packs\ID\IndonesiaPack;
+use Ladumor\Veil\Packs\IN\IndiaPack;
+use Ladumor\Veil\Packs\US\UnitedStatesPack;
 
 /**
  * Finds personal data, replaces it with placeholders and puts it back.
@@ -40,8 +46,23 @@ final class Veil
         'ip_address' => IpAddressDetector::class,
     ];
 
+    /**
+     * Packs that ship with Veil. They are available even when an older
+     * published config does not list them in "packs".
+     *
+     * @var array<string, class-string<CountryPack>>
+     */
+    public const BUILT_IN_PACKS = [
+        'IN' => IndiaPack::class,
+        'US' => UnitedStatesPack::class,
+        'DE' => GermanyPack::class,
+        'GB' => UnitedKingdomPack::class,
+        'BR' => BrazilPack::class,
+        'ID' => IndonesiaPack::class,
+    ];
+
     /** @var array<string, class-string<CountryPack>|CountryPack> */
-    private array $packs = [];
+    private array $packs = self::BUILT_IN_PACKS;
 
     /** @var list<string> */
     private array $countries = [];

@@ -34,6 +34,8 @@ Enable only the countries whose data you actually handle. Fewer packs means fewe
 // 'countries' => ['IN', 'US'], // India and the United States
 ```
 
+Built-in codes: `IN` India, `US` United States, `DE` Germany, `GB` United Kingdom, `BR` Brazil, `ID` Indonesia.
+
 E-mail addresses, card numbers and IBANs are always detected through the `global` list, whatever countries you pick.
 
 ## 4. Check it works
@@ -48,6 +50,12 @@ php artisan tinker
 
 > Veil::unmask('I noted <IN_PAN_1>.', vault: 'chat:42')
 = "I noted ABCPE1234F."
+```
+
+Or straight from the terminal, without touching any vault:
+
+```bash
+php artisan veil:scan "My PAN is ABCPE1234F and email is a@b.com"
 ```
 
 That's it. Next: [Usage](usage.md), or [Laravel AI SDK](laravel-ai.md) if you use agents.

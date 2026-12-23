@@ -26,5 +26,13 @@ return [
         'DE_TAX_ID' => 'tax identification number (Steuer-IdNr.)',
         'DE_VAT' => 'VAT ID (USt-IdNr.)',
         'DE_PHONE' => 'German phone number',
+        'GB_NINO' => 'National Insurance number',
+        'GB_UTR' => 'Unique Taxpayer Reference (UTR)',
+        'GB_SORT_CODE' => 'sort code',
+        'BR_CPF' => 'CPF',
+        'BR_CNPJ' => 'CNPJ',
+        'BR_PIX' => 'Pix key',
+        'ID_NIK' => 'NIK',
+        'ID_NPWP' => 'NPWP',
     ],
 ];
