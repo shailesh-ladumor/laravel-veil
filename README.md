@@ -2,6 +2,15 @@
   <img src="art/banner.svg" alt="Veil for Laravel: keep personal data out of your AI prompts" width="640">
 </p>
 
+<p align="center">
+  <a href="https://packagist.org/packages/ladumor/laravel-veil"><img src="https://poser.pugx.org/ladumor/laravel-veil/v/stable" alt="Latest stable version"></a>
+  <a href="https://packagist.org/packages/ladumor/laravel-veil/stats"><img src="https://poser.pugx.org/ladumor/laravel-veil/d/daily" alt="Downloads today"></a>
+  <a href="https://packagist.org/packages/ladumor/laravel-veil/stats"><img src="https://poser.pugx.org/ladumor/laravel-veil/d/monthly" alt="Downloads this month"></a>
+  <a href="https://packagist.org/packages/ladumor/laravel-veil/stats"><img src="https://poser.pugx.org/ladumor/laravel-veil/downloads" alt="Total downloads"></a>
+  <a href="LICENSE"><img src="https://poser.pugx.org/ladumor/laravel-veil/license" alt="License"></a>
+  <a href="https://packagist.org/packages/ladumor/laravel-veil"><img src="https://poser.pugx.org/ladumor/laravel-veil/require/php" alt="PHP version"></a>
+</p>
+
 # Veil for Laravel
 
 Keep personal data out of your AI prompts.
