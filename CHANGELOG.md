@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-23
+
 ### Added
 
 - `php artisan veil:scan` shows what Veil finds in a text, with scores and the masked result (`--country`, `--min`, `--json`). It never writes to the vault.
@@ -41,6 +43,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - `VEIL_VAULT_DRIVER` and `VEIL_VAULT_STORE` environment variables.
 - Documentation in `docs/`: installation, usage, Laravel AI SDK, logging, validation, configuration, identifiers, troubleshooting.
 
-[Unreleased]: https://github.com/shailesh-ladumor/laravel-veil/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/shailesh-ladumor/laravel-veil/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/shailesh-ladumor/laravel-veil/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/shailesh-ladumor/laravel-veil/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/shailesh-ladumor/laravel-veil/releases/tag/v0.1.0
