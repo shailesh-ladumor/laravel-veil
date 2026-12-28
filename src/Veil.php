@@ -21,11 +21,15 @@ use Ladumor\Veil\Detectors\Global\IpAddressDetector;
 use Ladumor\Veil\Exceptions\VeilException;
 use Ladumor\Veil\Packs\AU\AustraliaPack;
 use Ladumor\Veil\Packs\BR\BrazilPack;
+use Ladumor\Veil\Packs\CA\CanadaPack;
 use Ladumor\Veil\Packs\DE\GermanyPack;
+use Ladumor\Veil\Packs\ES\SpainPack;
 use Ladumor\Veil\Packs\FR\FrancePack;
 use Ladumor\Veil\Packs\GB\UnitedKingdomPack;
 use Ladumor\Veil\Packs\ID\IndonesiaPack;
 use Ladumor\Veil\Packs\IN\IndiaPack;
+use Ladumor\Veil\Packs\IT\ItalyPack;
+use Ladumor\Veil\Packs\MX\MexicoPack;
 use Ladumor\Veil\Packs\NL\NetherlandsPack;
 use Ladumor\Veil\Packs\TR\TurkeyPack;
 use Ladumor\Veil\Packs\US\UnitedStatesPack;
@@ -69,6 +73,10 @@ final class Veil
         'NL' => NetherlandsPack::class,
         'TR' => TurkeyPack::class,
         'AU' => AustraliaPack::class,
+        'ES' => SpainPack::class,
+        'IT' => ItalyPack::class,
+        'CA' => CanadaPack::class,
+        'MX' => MexicoPack::class,
     ];
 
     /** @var array<string, class-string<CountryPack>|CountryPack> */

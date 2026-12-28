@@ -12,9 +12,13 @@ use Ladumor\Veil\Checksums\Verhoeff;
 use Ladumor\Veil\Detectors\Global\IbanDetector;
 use Ladumor\Veil\Packs\BR\CnpjDetector;
 use Ladumor\Veil\Packs\BR\CpfDetector;
+use Ladumor\Veil\Packs\ES\DniDetector;
 use Ladumor\Veil\Packs\FR\NirDetector;
 use Ladumor\Veil\Packs\GB\UtrDetector;
 use Ladumor\Veil\Packs\ID\NikDetector;
+use Ladumor\Veil\Packs\IT\CodiceFiscaleDetector;
+use Ladumor\Veil\Packs\MX\CurpDetector;
+use Ladumor\Veil\Packs\MX\RfcDetector;
 use Ladumor\Veil\Packs\NL\BsnDetector;
 use Ladumor\Veil\Packs\TR\TcKimlikDetector;
 use Ladumor\Veil\Packs\TR\VknDetector;
@@ -262,6 +266,85 @@ final class Fake
         }
 
         return substr($payload, 0, 4).' '.substr($payload, 4).($sum % 10).' '.mt_rand(1, 9);
+    }
+
+    public static function dni(): string
+    {
+        $digits = self::digits(8);
+
+        return $digits.DniDetector::letter($digits);
+    }
+
+    public static function nie(): string
+    {
+        $prefix = self::pick('XYZ');
+        $digits = self::digits(7);
+
+        return $prefix.$digits.DniDetector::letter(strtr($prefix, 'XYZ', '012').$digits);
+    }
+
+    /**
+     * A company CIF with a digit check (organisation letter B).
+     */
+    public static function cif(): string
+    {
+        $digits = self::digits(7);
+
+        return 'B'.$digits.Luhn::checkCharacter($digits);
+    }
+
+    public static function codiceFiscale(bool $female = false): string
+    {
+        $day = mt_rand(1, 28) + ($female ? 40 : 0);
+        $code = self::letters(6).self::digits(2).self::pick('ABCDEHLMPRST').sprintf('%02d', $day).self::letters(1).self::digits(3);
+
+        return $code.CodiceFiscaleDetector::checkLetter($code);
+    }
+
+    public static function partitaIva(): string
+    {
+        $payload = self::digits(7, leadingNonZero: true).sprintf('%03d', mt_rand(1, 100));
+
+        return $payload.Luhn::checkCharacter($payload);
+    }
+
+    /**
+     * A SIN, spaced as "123 456 782".
+     */
+    public static function sin(): string
+    {
+        $payload = self::pick('1234567').self::digits(7);
+        $sin = $payload.Luhn::checkCharacter($payload);
+
+        return implode(' ', str_split($sin, 3));
+    }
+
+    public static function businessNumber(): string
+    {
+        $payload = self::digits(8, leadingNonZero: true);
+
+        return $payload.Luhn::checkCharacter($payload).' RT0001';
+    }
+
+    public static function curp(): string
+    {
+        $code = self::pick('BCDFGHJKLMNPRSTVZ').self::pick('AEIOU').self::letters(2)
+            .sprintf('%02d%02d%02d', mt_rand(0, 99), mt_rand(1, 12), mt_rand(1, 28))
+            .self::pick('HM').'DF'
+            .self::pick('BCDFGHJKLMNPRSTVZ').self::pick('BCDFGHJKLMNPRSTVZ').self::pick('BCDFGHJKLMNPRSTVZ')
+            .'0';
+
+        return $code.CurpDetector::checkDigit($code);
+    }
+
+    /**
+     * A person's RFC (13 characters) with a correct check digit.
+     */
+    public static function rfc(): string
+    {
+        $code = self::letters(4).sprintf('%02d%02d%02d', mt_rand(0, 99), mt_rand(1, 12), mt_rand(1, 28)).self::letters(1).self::digits(1);
+
+        return $code.RfcDetector::checkDigit($code);
     }
 
     public static function inMobile(): string

@@ -6,6 +6,7 @@ use Ladumor\Veil\Facades\Veil;
 use Ladumor\Veil\Packs\AU\AbnDetector;
 use Ladumor\Veil\Packs\AU\AustraliaPack;
 use Ladumor\Veil\Packs\AU\MedicareDetector;
+use Ladumor\Veil\Packs\AU\PhoneDetector;
 use Ladumor\Veil\Packs\AU\TfnDetector;
 use Ladumor\Veil\Tests\Support\Fake;
 
@@ -13,7 +14,7 @@ beforeEach(fn () => $this->veil(['countries' => ['AU']]));
 
 it('exposes its code and detectors', function (): void {
     expect((new AustraliaPack)->code())->toBe('AU')
-        ->and(array_map(fn ($d) => $d->type(), (new AustraliaPack)->detectors()))->toBe(['AU_TFN', 'AU_ABN', 'AU_MEDICARE']);
+        ->and(array_map(fn ($d) => $d->type(), (new AustraliaPack)->detectors()))->toBe(['AU_TFN', 'AU_ABN', 'AU_MEDICARE', 'AU_PHONE']);
 });
 
 describe('AU_TFN', function (): void {
@@ -69,6 +70,21 @@ describe('AU_MEDICARE', function (): void {
             ->and($detector->isValid('2123 45671 1'))->toBeFalse()
             ->and($detector->isValid('7123 45670 1'))->toBeFalse();
     });
+});
+
+describe('AU_PHONE', function (): void {
+    it('finds numbers in the usual formats', function (string $number): void {
+        expect(found("Call me on {$number} today")['AU_PHONE'] ?? [])->toBe([$number]);
+    })->with(['0412 345 678', '0412345678', '+61 412 345 678', '+61412345678', '0061 412 345 678', '(02) 9876 5432', '+61 2 9876 5432', '+61 (0)2 9876 5432']);
+
+    it('scores other landlines 0.5 without a context word', function (): void {
+        expect(detect(new PhoneDetector, 'x 02 9876 5432')[0]->confidence)->toBe(0.5)
+            ->and(found('ph 02 9876 5432')['AU_PHONE'] ?? [])->toBe(['02 9876 5432']);
+    });
+
+    it('rejects unknown area codes and wrong lengths', function (string $number): void {
+        expect((new PhoneDetector)->isValid($number))->toBeFalse();
+    })->with(['05 9876 5432', '0412 345 67', '0412 345 6789', '1300 123 456']);
 });
 
 it('masks a mixed Australian message', function (): void {

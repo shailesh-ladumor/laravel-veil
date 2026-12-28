@@ -19,6 +19,7 @@ final class FrancePack implements CountryPack
             new NirDetector,
             new SiretDetector,
             new SirenDetector,
+            new PhoneDetector,
         ];
     }
 }

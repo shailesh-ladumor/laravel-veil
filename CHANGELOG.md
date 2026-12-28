@@ -13,7 +13,12 @@ All notable changes to this project are documented here. The format follows [Kee
 - Netherlands pack (`NL`): `NL_BSN`, `NL_KVK`.
 - Turkey pack (`TR`): `TR_TCKN`, `TR_VKN`.
 - Australia pack (`AU`): `AU_TFN`, `AU_ABN`, `AU_MEDICARE`.
-- Validation rules for every new type, such as `veil:fr.nir`, `veil:nl.bsn` and `veil:au.abn`.
+- Phone numbers for France (`FR_PHONE`), the Netherlands (`NL_PHONE`), Turkey (`TR_PHONE`) and Australia (`AU_PHONE`).
+- Spain pack (`ES`): `ES_DNI`, `ES_NIE`, `ES_CIF`, `ES_PHONE`.
+- Italy pack (`IT`): `IT_CODICE_FISCALE`, `IT_PARTITA_IVA`, `IT_PHONE`.
+- Canada pack (`CA`): `CA_SIN`, `CA_BN`, `CA_PHONE`.
+- Mexico pack (`MX`): `MX_CURP`, `MX_RFC`, `MX_PHONE`.
+- Validation rules for every new type, such as `veil:fr.nir`, `veil:es.dni` and `veil:mx.curp`.
 
 ## [0.3.0] - 2026-12-23
 

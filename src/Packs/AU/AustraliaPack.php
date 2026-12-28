@@ -19,6 +19,7 @@ final class AustraliaPack implements CountryPack
             new TfnDetector,
             new AbnDetector,
             new MedicareDetector,
+            new PhoneDetector,
         ];
     }
 }

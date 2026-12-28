@@ -18,6 +18,7 @@ final class NetherlandsPack implements CountryPack
         return [
             new BsnDetector,
             new KvkDetector,
+            new PhoneDetector,
         ];
     }
 }

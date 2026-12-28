@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Ladumor\Veil\Facades\Veil;
 use Ladumor\Veil\Packs\FR\FrancePack;
 use Ladumor\Veil\Packs\FR\NirDetector;
+use Ladumor\Veil\Packs\FR\PhoneDetector;
 use Ladumor\Veil\Packs\FR\SirenDetector;
 use Ladumor\Veil\Packs\FR\SiretDetector;
 use Ladumor\Veil\Tests\Support\Fake;
@@ -13,7 +14,7 @@ beforeEach(fn () => $this->veil(['countries' => ['FR']]));
 
 it('exposes its code and detectors', function (): void {
     expect((new FrancePack)->code())->toBe('FR')
-        ->and(array_map(fn ($d) => $d->type(), (new FrancePack)->detectors()))->toBe(['FR_NIR', 'FR_SIRET', 'FR_SIREN']);
+        ->and(array_map(fn ($d) => $d->type(), (new FrancePack)->detectors()))->toBe(['FR_NIR', 'FR_SIRET', 'FR_SIREN', 'FR_PHONE']);
 });
 
 describe('FR_NIR', function (): void {
@@ -63,6 +64,22 @@ describe('FR_SIREN and FR_SIRET', function (): void {
             ->and((new SiretDetector)->isValid('35600000000056'))->toBeTrue()
             ->and((new SiretDetector)->isValid('35600000000057'))->toBeFalse();
     });
+});
+
+describe('FR_PHONE', function (): void {
+    it('finds numbers in the usual formats', function (string $number): void {
+        expect(found("Appelez-moi au {$number} demain")['FR_PHONE'] ?? [])->toBe([$number]);
+    })->with(['06 12 34 56 78', '06.12.34.56.78', '06-12-34-56-78', '0612345678', '+33 6 12 34 56 78', '+33612345678', '0033 6 12 34 56 78', '+33 (0)1 23 45 67 89', '01 23 45 67 89']);
+
+    it('scores a bare run of landline digits 0.5', function (): void {
+        expect(detect(new PhoneDetector, 'x 0123456789')[0]->confidence)->toBe(0.5)
+            ->and(found('x 0123456789'))->toBe([])
+            ->and(found('tél 0123456789')['FR_PHONE'] ?? [])->toBe(['0123456789']);
+    });
+
+    it('rejects premium numbers, mixed separators and wrong lengths', function (string $number): void {
+        expect((new PhoneDetector)->isValid($number))->toBeFalse();
+    })->with(['08 00 12 34 56', '06 12 34.56 78', '06 12 34 56', '06 12 34 56 78 90', '+33 0 12 34 56 78']);
 });
 
 it('masks a mixed French message', function (): void {

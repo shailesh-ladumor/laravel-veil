@@ -91,6 +91,7 @@ There is no check digit in a NIK, and some 16-digit NIKs also pass the card chec
 | `FR_NIR` | 15 characters, `1 85 05 78 006 084 36` or compact; department `2A`/`2B` | First digit 1, 2, 3, 4, 7 or 8; key = 97 − (number mod 97), with 2A/2B as 19/18 | 0.95 / 1.0 | `2 95 10 99 126 111 93` |
 | `FR_SIREN` | 9 digits, `732 829 320` | Luhn | context required (1.0) | `SIREN 732 829 320` |
 | `FR_SIRET` | 14 digits, `732 829 320 00074` | Luhn over the SIREN and the whole number (La Poste: digit sum mod 5) | context required (1.0) | `SIRET 732 829 320 00074` |
+| `FR_PHONE` | `06 12 34 56 78`, `06.12.34.56.78`, `0612345678`, `+33 6 12 34 56 78`, `+33 (0)1 23 45 67 89` | 9 digits after the 0, first 1–7 or 9 (no 08 numbers); one kind of separator | 0.7 for +33, mobiles or separated pairs / 0.85; bare landline digits 0.5 | `06 12 34 56 78` |
 
 A SIRET is reported as the SIRET only, never as the SIREN inside it.
 
@@ -100,6 +101,7 @@ A SIRET is reported as the SIRET only, never as the SIREN inside it.
 |---|---|---|---|---|
 | `NL_BSN` | `123456782`, `1234.56.782`, `123 456 782` | 11-proof | context required (1.0) | `BSN 123456782` |
 | `NL_KVK` | 8 digits | Format | context required (0.85) | `KvK 12345678` |
+| `NL_PHONE` | `06-12345678`, `06 1234 5678`, `+31 6 12345678`, `020-123 4567` | Mobile `06`, geographic or `084`–`088`; no 0800/090x | 0.7 for +31 or mobiles / 0.85; other national numbers 0.5 | `+31 6 12345678` |
 
 ## Turkey (`TR`)
 
@@ -107,6 +109,7 @@ A SIRET is reported as the SIRET only, never as the SIREN inside it.
 |---|---|---|---|---|
 | `TR_TCKN` | 11 digits, first not 0 | Two check digits | 0.95 / 1.0 | `10000000146` |
 | `TR_VKN` | 10 digits | Check digit | context required (1.0) | `VKN 4540536920` |
+| `TR_PHONE` | `0532 123 45 67`, `(0532) 123 45 67`, `+90 532 123 45 67` | 10 digits after the 0, area or mobile code 2xx–5xx or 850 | 0.7 for +90 or mobiles / 0.85; landlines 0.5 | `0532 123 45 67` |
 
 ## Australia (`AU`)
 
@@ -115,6 +118,46 @@ A SIRET is reported as the SIRET only, never as the SIREN inside it.
 | `AU_TFN` | 9 digits, `123 456 782` (8-digit TFNs are not detected) | Weighted sum mod 11 | context required (1.0) | `TFN 123 456 782` |
 | `AU_ABN` | `51 824 753 556`, or 11 digits | Weighted sum mod 89 | 0.95 / 1.0; without spaces: context required | `51 824 753 556` |
 | `AU_MEDICARE` | `2123 45670 1`, optional IRN (`2123 45670 1/1`) | First digit 2–6, check digit in 9th place | context required (1.0) | `Medicare 2123 45670 1` |
+| `AU_PHONE` | `0412 345 678`, `(02) 9876 5432`, `+61 412 345 678`, `+61 (0)2 9876 5432` | Mobile `04` or area code 02, 03, 07, 08 + 8 digits | 0.7 for +61, mobiles or a bracketed area code / 0.85; other landlines 0.5 | `0412 345 678` |
+
+## Spain (`ES`)
+
+| Type | Accepted forms | Check | Score | Example |
+|---|---|---|---|---|
+| `ES_DNI` | `12345678Z`, `12.345.678-Z`, lower-case letter | Letter = number mod 23 | 0.95 / 1.0 | `12345678Z` |
+| `ES_NIE` | `X1234567L`, `X-1234567-L` (X, Y or Z) | Same letter rule, with X/Y/Z as 0/1/2 | 0.95 / 1.0 | `X1234567L` |
+| `ES_CIF` | `B12345674`, `Q2826000H` | Luhn digit, or as a letter for some organisation types | context required (1.0) | `CIF B12345674` |
+| `ES_PHONE` | `+34 612 345 678`, `0034 …`, `612 34 56 78`, `91 123 45 67` | 9 digits starting 6–9; no 80x/90x | 0.7 for +34 / 0.85; national numbers 0.5 | `+34 612 345 678` |
+
+Spanish numbers have no trunk 0, so a national number looks like any 9-digit number and needs a context word.
+
+## Italy (`IT`)
+
+| Type | Accepted forms | Check | Score | Example |
+|---|---|---|---|---|
+| `IT_CODICE_FISCALE` | 16 characters, any case, omocodia letters allowed | Check letter, month letter, day 1–31 or 41–71 | 0.95 / 1.0 | `RSSMRA85T10A562S` |
+| `IT_PARTITA_IVA` | 11 digits, or `IT` + 11 digits | Luhn, tax office 001–100, 120, 121, 888, 999 | 0.95 / 1.0; without `IT`: context required | `IT00743110157` |
+| `IT_PHONE` | `+39 312 345 6789`, `312 345 6789`, `06 1234 5678`, `+39 06 1234 5678` | Mobile `3` + 8–9 digits, or landline `0` + 5–10 digits | 0.7 for +39 / 0.85; national with separators 0.6; bare digits 0.5 | `+39 312 345 6789` |
+
+## Canada (`CA`)
+
+| Type | Accepted forms | Check | Score | Example |
+|---|---|---|---|---|
+| `CA_SIN` | `130 692 544`, `130-692-544`, 9 digits | Luhn, first digit not 0 or 8 | context required (1.0) | `SIN 130 692 544` |
+| `CA_BN` | `123456782 RT0001`, or 9 digits | Luhn | 0.95 / 1.0; without a program account: context required | `123456782 RT0001` |
+| `CA_PHONE` | `(416) 555-0123`, `416-555-0123`, `+1 604 555 0123` | NANP number with a Canadian area code | 0.7 / 0.85; bare 10 digits 0.5 | `(416) 555-0123` |
+
+With the US pack also on, a Canadian number gets the type of whichever pack comes first in `countries`.
+
+## Mexico (`MX`)
+
+| Type | Accepted forms | Check | Score | Example |
+|---|---|---|---|---|
+| `MX_CURP` | 18 characters | Check digit, birth date, state code | 0.95 / 1.0 | `BOXW310820HNERXN09` |
+| `MX_RFC` | 13 characters (person) or 12 (company) | Date; check digit raises the score | 0.95 / 1.0 with a correct check digit, else 0.6 / 0.85 | `GODE561231GR8` |
+| `MX_PHONE` | `+52 55 1234 5678`, `+52 1 55 …`, `0052 …`, `55 1234 5678` | 10 digits | 0.7 for +52 / 0.85; national numbers 0.5 | `+52 55 1234 5678` |
+
+Some older RFCs carry a wrong check digit, so a valid date is enough for an RFC to count.
 
 ## Default context words
 
@@ -162,6 +205,23 @@ Matched case-insensitively, as whole words, within about 40 characters before or
 | `AU_TFN` | tfn, tax file number, tax file no, tax file |
 | `AU_ABN` | abn, australian business number, business number |
 | `AU_MEDICARE` | medicare, medicare card, medicare number, medicare no |
+| `FR_PHONE` | téléphone, telephone, tél, tel, portable, mobile, fixe, numéro, numero, appeler, appelez, joindre, contact, whatsapp, phone |
+| `NL_PHONE` | telefoon, telefoonnummer, tel, mobiel, mobiele nummer, gsm, bellen, bel, whatsapp, contact, phone, mobile |
+| `TR_PHONE` | telefon, tel, cep, cep telefonu, gsm, numara, numarası, numarasi, ara, arayın, arayin, iletişim, iletisim, whatsapp, phone, mobile |
+| `AU_PHONE` | phone, ph, tel, telephone, mobile, mob, call, ring, text, sms, contact, whatsapp, landline |
+| `ES_DNI` | dni, nif, documento nacional de identidad, documento de identidad, número de identificación fiscal, numero de identificacion fiscal, national id |
+| `ES_NIE` | nie, nif, número de identidad de extranjero, numero de identidad de extranjero, tarjeta de residencia, residence card, foreigner id |
+| `ES_CIF` | cif, nif, código de identificación fiscal, codigo de identificacion fiscal, empresa, sociedad, razón social, razon social, company, tax id, vat |
+| `ES_PHONE` | teléfono, telefono, tel, tlf, tfno, móvil, movil, celular, fijo, llamar, llámame, llamame, contacto, whatsapp, phone, mobile |
+| `IT_CODICE_FISCALE` | codice fiscale, cod. fiscale, cod. fisc., c.f., cf, tessera sanitaria, fiscal code, tax code |
+| `IT_PARTITA_IVA` | partita iva, p.iva, p. iva, p.i., piva, iva, vat, vat number, codice fiscale |
+| `IT_PHONE` | telefono, tel, cellulare, cell, numero, fisso, chiamare, chiamami, contatto, whatsapp, phone, mobile |
+| `CA_SIN` | sin, social insurance number, social insurance no, nas, numéro d'assurance sociale, numero d'assurance sociale, assurance sociale |
+| `CA_BN` | bn, business number, business no, gst, hst, gst/hst, gst number, hst number, cra, numéro d'entreprise, numero d'entreprise, tps, tvh |
+| `CA_PHONE` | phone, tel, telephone, téléphone, cell, cellulaire, mobile, call, text, sms, fax, contact, ph |
+| `MX_CURP` | curp, clave única de registro de población, clave unica de registro de poblacion, clave única, clave unica |
+| `MX_RFC` | rfc, registro federal de contribuyentes, clave rfc, sat, homoclave, tax id |
+| `MX_PHONE` | teléfono, telefono, tel, celular, cel, móvil, movil, whatsapp, llamar, llámame, llamame, contacto, phone, mobile |
 
 ## When findings overlap
 

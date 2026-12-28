@@ -23,7 +23,7 @@ AI sees   : "My PAN is <IN_PAN_1> and email is <EMAIL_1>"
 AI replies: "I noted <IN_PAN_1>."  →  you get "I noted ABCPE1234F."
 ```
 
-It runs offline (regex + checksums, no API calls) and supports India, the United States, Germany, the United Kingdom, Brazil, Indonesia, France, the Netherlands, Turkey and Australia, plus e-mails, cards and IBANs everywhere.
+It runs offline (regex + checksums, no API calls) and supports India, the United States, Germany, the United Kingdom, Brazil, Indonesia, France, the Netherlands, Turkey, Australia, Spain, Italy, Canada and Mexico, plus e-mails, cards and IBANs everywhere.
 
 ## Install
 

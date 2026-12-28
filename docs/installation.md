@@ -34,7 +34,7 @@ Enable only the countries whose data you actually handle. Fewer packs means fewe
 // 'countries' => ['IN', 'US'], // India and the United States
 ```
 
-Built-in codes: `IN` India, `US` United States, `DE` Germany, `GB` United Kingdom, `BR` Brazil, `ID` Indonesia, `FR` France, `NL` Netherlands, `TR` Turkey, `AU` Australia.
+Built-in codes: `IN` India, `US` United States, `DE` Germany, `GB` United Kingdom, `BR` Brazil, `ID` Indonesia, `FR` France, `NL` Netherlands, `TR` Turkey, `AU` Australia, `ES` Spain, `IT` Italy, `CA` Canada, `MX` Mexico.
 
 E-mail addresses, card numbers and IBANs are always detected through the `global` list, whatever countries you pick.
 

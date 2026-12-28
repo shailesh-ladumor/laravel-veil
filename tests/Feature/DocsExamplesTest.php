@@ -79,6 +79,29 @@ it('identifier examples for FR, NL, TR and AU', function (string $text, string $
     ['TFN 123 456 782', 'AU_TFN', 1.0],
     ['x 51 824 753 556', 'AU_ABN', 0.95],
     ['Medicare 2123 45670 1', 'AU_MEDICARE', 1.0],
+    ['x +33 6 12 34 56 78', 'FR_PHONE', 0.7],
+    ['x +31 6 12345678', 'NL_PHONE', 0.7],
+    ['x +90 532 123 45 67', 'TR_PHONE', 0.7],
+    ['x +61 412 345 678', 'AU_PHONE', 0.7],
+]);
+
+it('identifier examples for ES, IT, CA and MX', function (string $text, string $type, float $conf) {
+    $f = $this->veil(['countries' => ['ES', 'IT', 'CA', 'MX']])->scan($text);
+    expect($f)->toHaveCount(1)->and($f[0]->type)->toBe($type)->and($f[0]->confidence)->toBe($conf);
+})->with([
+    ['x 12345678Z', 'ES_DNI', 0.95],
+    ['x X1234567L', 'ES_NIE', 0.95],
+    ['CIF B12345674', 'ES_CIF', 1.0],
+    ['x +34 612 345 678', 'ES_PHONE', 0.7],
+    ['x RSSMRA85T10A562S', 'IT_CODICE_FISCALE', 0.95],
+    ['x IT00743110157', 'IT_PARTITA_IVA', 0.95],
+    ['x +39 312 345 6789', 'IT_PHONE', 0.7],
+    ['SIN 130 692 544', 'CA_SIN', 1.0],
+    ['x 123456782 RT0001', 'CA_BN', 0.95],
+    ['x (416) 555-0123', 'CA_PHONE', 0.7],
+    ['x BOXW310820HNERXN09', 'MX_CURP', 0.95],
+    ['x GODE561231GR8', 'MX_RFC', 0.95],
+    ['x +52 55 1234 5678', 'MX_PHONE', 0.7],
 ]);
 
 it('keeps every pack apart when all are enabled', function (string $text, string $type) {
@@ -95,6 +118,21 @@ it('keeps every pack apart when all are enabled', function (string $text, string
     ['x +55 11 91234-5678', 'BR_PHONE'],
     ['x +62 812-3456-7890', 'ID_PHONE'],
     ['x 4111 1111 1111 1111', 'CREDIT_CARD'],
+    ['x 12345678Z', 'ES_DNI'],
+    ['x X1234567L', 'ES_NIE'],
+    ['x RSSMRA85T10A562S', 'IT_CODICE_FISCALE'],
+    ['x IT00743110157', 'IT_PARTITA_IVA'],
+    ['x BOXW310820HNERXN09', 'MX_CURP'],
+    ['x GODE561231GR8', 'MX_RFC'],
+    ['x 123456782 RT0001', 'CA_BN'],
+    ['x +33 6 12 34 56 78', 'FR_PHONE'],
+    ['x +31 6 12345678', 'NL_PHONE'],
+    ['x +90 532 123 45 67', 'TR_PHONE'],
+    ['x +61 412 345 678', 'AU_PHONE'],
+    ['x +34 612 345 678', 'ES_PHONE'],
+    ['x +39 312 345 6789', 'IT_PHONE'],
+    ['x +52 55 1234 5678', 'MX_PHONE'],
+    ['x (416) 555-0123', 'US_PHONE'],
 ]);
 
 it('usage examples', function () {

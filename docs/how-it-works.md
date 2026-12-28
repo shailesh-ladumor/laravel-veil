@@ -25,5 +25,5 @@ Veil *helps* you meet data-minimisation duties under laws such as the GDPR, Indi
 
 ## Roadmap
 
-- **Next:** phone numbers for France, the Netherlands, Turkey and Australia; more countries (Spain, Italy, Mexico, Canada) as packs or contributions.
+- **Next:** custom patterns and an allow-list in the config; secrets and API keys as a global detector; more countries as packs or contributions.
 - **Later:** optional names/addresses via a pluggable NER or LLM detector, a Laravel Pulse card, a Filament plugin.

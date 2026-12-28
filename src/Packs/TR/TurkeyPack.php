@@ -18,6 +18,7 @@ final class TurkeyPack implements CountryPack
         return [
             new TcKimlikDetector,
             new VknDetector,
+            new PhoneDetector,
         ];
     }
 }
