@@ -1,6 +1,6 @@
 # Configuration
 
-Publish the file with `php artisan vendor:publish --tag="veil-config"`. Every key, with its default:
+Publish the file with `php artisan veil:install` (or `php artisan vendor:publish --tag="veil-config"`). Every key, with its default:
 
 ## `countries`
 

@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- `php artisan veil:install`: publishes `config/veil.php`, prints the next steps and asks once whether to star Veil on GitHub (default no; with a logged-in GitHub CLI the star is given from the terminal, otherwise the repository opens in the browser).
+
 ## [0.4.0] - 2026-12-29
 
 ### Added

@@ -34,10 +34,10 @@ composer require ladumor/laravel-veil
 ```
 
 ```bash
-php artisan vendor:publish --tag="veil-config"
+php artisan veil:install
 ```
 
-Pick your countries in `config/veil.php`:
+This publishes `config/veil.php` and asks once whether you'd like to star Veil on GitHub (default: no). Pick your countries in `config/veil.php`:
 
 ```php
 'countries' => ['IN'],
@@ -45,13 +45,7 @@ Pick your countries in `config/veil.php`:
 
 ### Or let your AI agent set it up
 
-The free [laravel-veil-setup](https://ladumortech.com/skills/laravel-veil-setup) skill tells Claude Code, Codex, Cursor or any agent that reads `SKILL.md` how to install Veil, mask every AI call in your app, redact your logs and add a test. For Claude Code:
-
-```bash
-mkdir -p ~/.claude/skills/laravel-veil-setup && curl -fsSL https://ladumortech.com/skills/laravel-veil-setup/SKILL.md -o ~/.claude/skills/laravel-veil-setup/SKILL.md
-```
-
-Then ask: *"Set up Laravel Veil so no personal data reaches our AI provider"*, or run `/laravel-veil-setup`.
+Use the free [laravel-veil-setup](https://ladumortech.com/skills/laravel-veil-setup) skill with Claude Code, Codex, Cursor or any agent that reads `SKILL.md`. The page shows how to install it.
 
 ## Use
 

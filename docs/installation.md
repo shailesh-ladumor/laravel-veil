@@ -6,7 +6,7 @@
 - Laravel 12 or 13
 - Optional: [`laravel/ai`](https://github.com/laravel/ai) ^1.0, for the agent middleware
 
-Veil has no other runtime dependencies and never makes network calls.
+Veil has no other runtime dependencies, and masking never makes network calls.
 
 ## 1. Install the package
 
@@ -16,13 +16,22 @@ composer require ladumor/laravel-veil
 
 The service provider and the `Veil` facade are registered automatically.
 
-## 2. Publish the config
+## 2. Run the installer
 
 ```bash
-php artisan vendor:publish --tag="veil-config"
+php artisan veil:install
 ```
 
-This creates `config/veil.php`.
+This creates `config/veil.php` (an existing one is kept; add `--force` to overwrite it) and prints the next steps.
+
+It then asks once: *"Would you like to star Veil on GitHub?"* The default is **no**, and the question is skipped without a terminal (CI, `--no-interaction`). On **yes**:
+
+- with the [GitHub CLI](https://cli.github.com) installed and logged in, the star is given right away from your `gh` login (`gh api --method PUT /user/starred/shailesh-ladumor/laravel-veil`);
+- otherwise the repository opens in your browser, and the link is printed for when no browser can open (Docker, Sail, SSH).
+
+Veil never asks for a GitHub token, and nothing else is sent anywhere.
+
+Prefer plain Laravel? `php artisan vendor:publish --tag="veil-config"` publishes the same file and asks nothing.
 
 ## 3. Pick your countries
 

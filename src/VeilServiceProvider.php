@@ -10,6 +10,7 @@ use Illuminate\Contracts\Encryption\StringEncrypter;
 use Illuminate\Contracts\Validation\Factory as ValidationFactory;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Validation\Validator;
+use Ladumor\Veil\Commands\InstallCommand;
 use Ladumor\Veil\Commands\ScanCommand;
 use Ladumor\Veil\Contracts\Vault;
 use Ladumor\Veil\Exceptions\VeilException;
@@ -27,7 +28,7 @@ final class VeilServiceProvider extends PackageServiceProvider
             ->name('veil')
             ->hasConfigFile()
             ->hasTranslations()
-            ->hasCommand(ScanCommand::class);
+            ->hasCommands([InstallCommand::class, ScanCommand::class]);
     }
 
     public function packageRegistered(): void
