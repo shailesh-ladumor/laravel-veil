@@ -43,6 +43,16 @@ Pick your countries in `config/veil.php`:
 'countries' => ['IN'],
 ```
 
+### Or let your AI agent set it up
+
+The free [laravel-veil-setup](https://ladumortech.com/skills/laravel-veil-setup) skill tells Claude Code, Codex, Cursor or any agent that reads `SKILL.md` how to install Veil, mask every AI call in your app, redact your logs and add a test. For Claude Code:
+
+```bash
+mkdir -p ~/.claude/skills/laravel-veil-setup && curl -fsSL https://ladumortech.com/skills/laravel-veil-setup/SKILL.md -o ~/.claude/skills/laravel-veil-setup/SKILL.md
+```
+
+Then ask: *"Set up Laravel Veil so no personal data reaches our AI provider"*, or run `/laravel-veil-setup`.
+
 ## Use
 
 ```php

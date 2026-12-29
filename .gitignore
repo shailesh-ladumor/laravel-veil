@@ -29,7 +29,7 @@ Homestead.json
 .env.production
 .phpactor.json
 auth.json
-
+CLAUDE.md
 # Package
 /build
 composer.lock

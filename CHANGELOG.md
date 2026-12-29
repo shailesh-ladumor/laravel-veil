@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- README and installation docs link the free [laravel-veil-setup](https://ladumortech.com/skills/laravel-veil-setup) agent skill.
 - Streaming unmask: `restoreResponse: true` in the Laravel AI SDK middleware now restores streamed text deltas as they arrive, including placeholders split across deltas.
 - `Veil::unmaskStream()` and `Veil::streamUnmasker()` restore any stream of text chunks.
 - Phone numbers for the United Kingdom (`GB_PHONE`), Brazil (`BR_PHONE`) and Indonesia (`ID_PHONE`, mobiles).

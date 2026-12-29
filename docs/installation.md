@@ -91,6 +91,10 @@ composer require laravel/ai
 
 Then follow [Laravel AI SDK](laravel-ai.md). Veil does not require `laravel/ai`; its middleware class is only loaded when you use it.
 
+## Optional: set it up with an AI agent
+
+The free [laravel-veil-setup](https://ladumortech.com/skills/laravel-veil-setup) skill walks an agent (Claude Code, Codex, Cursor and others that read `SKILL.md`) through these steps: it finds every AI call in your app, asks before running `composer require`, adds the middleware or `mask()` / `unmask()` calls, adds the log tap and writes a test that proves no raw value is sent. The page has the install command for each agent.
+
 ## Uninstall
 
 ```bash
