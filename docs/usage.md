@@ -264,6 +264,24 @@ Feedback::create([
 // "My card [CREDIT_CARD] was charged twice"
 ```
 
+## Your own identifiers and an allow-list
+
+```php
+// config/veil.php
+'patterns' => [
+    'CUSTOMER_ID' => '/\bCUST-\d{6}\b/',
+],
+
+'allow' => ['support@example.com'],
+```
+
+```php
+Veil::mask('CUST-482913 wrote from support@example.com', vault: 'chat:42')->text;
+// "<CUSTOMER_ID_1> wrote from support@example.com"
+```
+
+See [`patterns`](configuration.md#patterns) and [`allow`](configuration.md#allow-allow_patterns) for context words, confidence and regex allow rules.
+
 ## Add a country at runtime
 
 ```php

@@ -10,6 +10,7 @@ return [
         'CREDIT_CARD' => 'card number',
         'IBAN' => 'IBAN',
         'IP_ADDRESS' => 'IP address',
+        'SECRET' => 'API key or token',
         'IN_AADHAAR' => 'Aadhaar number',
         'IN_PAN' => 'PAN',
         'IN_GSTIN' => 'GSTIN',

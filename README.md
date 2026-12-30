@@ -23,7 +23,7 @@ AI sees   : "My PAN is <IN_PAN_1> and email is <EMAIL_1>"
 AI replies: "I noted <IN_PAN_1>."  →  you get "I noted ABCPE1234F."
 ```
 
-It runs offline (regex + checksums, no API calls) and supports India, the United States, Germany, the United Kingdom, Brazil, Indonesia, France, the Netherlands, Turkey, Australia, Spain, Italy, Canada and Mexico, plus e-mails, cards and IBANs everywhere.
+It runs offline (regex + checksums, no API calls) and supports India, the United States, Germany, the United Kingdom, Brazil, Indonesia, France, the Netherlands, Turkey, Australia, Spain, Italy, Canada and Mexico, plus e-mails, cards, IBANs and API keys everywhere. Add your own formats, and allow-list the values that must stay.
 
 ## Install
 
@@ -68,6 +68,13 @@ public function middleware(): array
 {
     return [new \Ladumor\Veil\Ai\MaskPersonalData(vault: "chat:{$this->id}", restoreResponse: true)];
 }
+```
+
+Your own identifiers, and values that must never be masked, go in `config/veil.php`:
+
+```php
+'patterns' => ['CUSTOMER_ID' => '/\bCUST-\d{6}\b/'], // masked as <CUSTOMER_ID_1>
+'allow'    => ['support@example.com'],             // never masked
 ```
 
 See what Veil finds in any text, straight from the terminal:

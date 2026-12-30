@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Custom patterns: `patterns` in `config/veil.php` masks identifiers of your own app by regex, as `<CUSTOMER_ID_1>`, with optional context words, required context, confidence and a `value` group. They work in the AI middleware, logs, `veil:scan` and validation rules (`veil:customer-id`).
+- Allow-list: values in `allow` (case, spaces and dashes ignored) or matching `allow_patterns` are never masked. `Veil::isAllowed()` checks a value, and `veil:scan` lists what was kept.
+- `secrets` global detector (`SECRET`): API keys and tokens with a published format (Anthropic, OpenAI, Stripe, AWS, GitHub, GitLab, Slack, Google, Hugging Face, Groq, xAI, SendGrid, npm, Shopify, the Laravel `APP_KEY`, JWTs), private key blocks, and passwords or tokens after a label (`DB_PASSWORD=`, `Bearer`, `user:password@host`). On in the default config; add `'secrets'` to `global` in a config you published earlier.
 - `php artisan veil:install`: publishes `config/veil.php`, prints the next steps and asks once whether to star Veil on GitHub (default no; with a logged-in GitHub CLI the star is given from the terminal, otherwise the repository opens in the browser).
 
 ## [0.4.0] - 2026-12-29

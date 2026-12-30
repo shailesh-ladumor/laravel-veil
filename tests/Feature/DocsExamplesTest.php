@@ -174,3 +174,13 @@ it('logging examples', function () {
     $out = (new MaskPersonalDataProcessor('mask'))($r);
     expect($out->message)->toBe('Signup from X@b.com')->and($out->context['pan'])->toBe('XXXXXX234F');
 });
+
+it('masks the custom pattern, allow-list and secrets examples', function (): void {
+    $this->veil(['patterns' => ['CUSTOMER_ID' => '/\bCUST-\d{6}\b/'], 'allow' => ['support@example.com']]);
+
+    expect(Veil::mask('CUST-482913 wrote from support@example.com', vault: 'chat:42')->text)
+        ->toBe('<CUSTOMER_ID_1> wrote from support@example.com')
+        ->and(Veil::mask('DB_PASSWORD=S3cret!pass', mode: 'redact')->text)->toBe('DB_PASSWORD=[SECRET]')
+        ->and(Veil::mask('mysql://app:pa55word@db/app', mode: 'redact')->text)->toBe('mysql://app:[SECRET]@db/app')
+        ->and(Veil::mask('DB_PASSWORD=S3cret!pass', vault: 'chat:43')->text)->toBe('DB_PASSWORD=<SECRET_1>');
+});

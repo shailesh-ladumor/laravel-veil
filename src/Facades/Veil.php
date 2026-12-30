@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static list<\Ladumor\Veil\Contracts\Detector> detectors()
  * @method static \Ladumor\Veil\Contracts\Detector|null detector(string $type)
  * @method static bool isValid(string $type, string $value)
+ * @method static bool isAllowed(string $value)
  * @method static list<string> countries()
  * @method static \Ladumor\Veil\Contracts\CountryPack pack(string $code)
  * @method static \Ladumor\Veil\Contracts\Vault vault()

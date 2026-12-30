@@ -33,9 +33,12 @@ php artisan veil:scan "Call me on 98765 43210" --min=0
    Or lower `min_confidence`.
 5. **Unusual format?** For example a lower-case PAN (`abcpe1234f`) or an Aadhaar split as `2345-6789 0124` (mixed separators) is not matched on purpose. Normalise the input before masking if your users write it that way.
 6. **Is the type disabled?** Check `disabled_types`.
+7. **Is it on the allow-list?** Check `allow` and `allow_patterns`; `veil:scan` lists what they kept.
+8. **Is it your own format?** Customer IDs, ticket numbers and similar are not known to Veil. Add a regex to [`patterns`](configuration.md#patterns).
 
 ## Something harmless was masked
 
+- A value you always want kept, such as your support address or a test card: add it to [`allow`](configuration.md#allow-allow_patterns), or a regex to `allow_patterns`.
 - Order, invoice or tracking numbers that happen to pass a check digit (about 1 in 10 random numbers of the right length pass a single check digit). Disable the type, or require context by raising `min_confidence` above the type's score without context (see the score column in [Supported identifiers](identifiers.md)).
 - Turn off countries you don't need. Each pack adds formats that can collide with your own numbering.
 

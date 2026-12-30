@@ -63,11 +63,13 @@ final class ScanCommand extends Command
         $veil = new Veil(new ArrayVault, $config);
         $findings = $veil->scan($text);
         $masked = $veil->mask($text, vault: 'veil:scan', mode: Veil::MODE_TOKENIZE)->text;
+        $allowed = $this->allowed($text, $config, $veil);
 
         if ((bool) $this->option('json')) {
             $this->line((string) json_encode([
                 'countries' => $veil->countries(),
                 'findings' => array_map(static fn (Finding $finding): array => $finding->toArray(), $findings),
+                'allowed' => array_map(static fn (Finding $finding): array => $finding->toArray(), $allowed),
                 'masked' => $masked,
             ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 
@@ -79,6 +81,7 @@ final class ScanCommand extends Command
         if ($findings === []) {
             $this->newLine();
             $this->components->info('No personal data found.');
+            $this->showAllowed($allowed);
             $this->line('  Not what you expected? See docs/troubleshooting.md, or try --min=0 to see weaker matches.');
 
             return self::SUCCESS;
@@ -97,9 +100,44 @@ final class ScanCommand extends Command
 
         $this->newLine();
         $this->line('  '.$masked);
+        $this->showAllowed($allowed);
         $this->newLine();
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Findings the allow-list keeps as they are.
+     *
+     * @param  array<string, mixed>  $config
+     * @return list<Finding>
+     */
+    private function allowed(string $text, array $config, Veil $veil): array
+    {
+        if (($config['allow'] ?? []) === [] && ($config['allow_patterns'] ?? []) === []) {
+            return [];
+        }
+
+        $everything = (new Veil(new ArrayVault, ['allow' => [], 'allow_patterns' => []] + $config))->scan($text);
+
+        return array_values(array_filter($everything, static fn (Finding $finding): bool => $veil->isAllowed($finding->value)));
+    }
+
+    /**
+     * @param  list<Finding>  $allowed
+     */
+    private function showAllowed(array $allowed): void
+    {
+        if ($allowed === []) {
+            return;
+        }
+
+        $this->newLine();
+        $this->line('  Kept by the allow-list:');
+
+        foreach ($allowed as $finding) {
+            $this->components->twoColumnDetail($finding->value, $finding->type);
+        }
     }
 
     private function text(): ?string

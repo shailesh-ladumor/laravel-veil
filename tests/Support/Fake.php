@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Ladumor\Veil\Tests\Support;
 
+use InvalidArgumentException;
 use Ladumor\Veil\Checksums\Iso7064Mod11_10;
 use Ladumor\Veil\Checksums\Luhn;
 use Ladumor\Veil\Checksums\LuhnMod36;
@@ -419,6 +420,50 @@ final class Fake
         $payload = self::digits(8, leadingNonZero: true);
 
         return 'DE'.$payload.Iso7064Mod11_10::checkDigit($payload);
+    }
+
+    /**
+     * A random, made-up key or token in the published format of $kind. Prefixes are built
+     * from pieces so no source file holds anything a secret scanner would flag.
+     */
+    public static function secret(string $kind): string
+    {
+        $alnum = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+        $upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0234567';
+        $hex = '0123456789abcdef';
+        $b64 = $alnum.'+/';
+        $random = static fn (int $length, string $chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'): string => implode('', array_map(
+            static fn (): string => $chars[mt_rand(0, strlen($chars) - 1)],
+            range(1, $length),
+        ));
+        $withDigit = static fn (string $value): string => substr($value, 0, -1).'7';
+
+        return match ($kind) {
+            'anthropic' => 'sk-'.'ant-'.'api03-'.$random(90, $alnum.'_-').'AA',
+            'openai' => 'sk-'.'proj-'.$withDigit($random(120, $alnum.'_-')),
+            'openai_legacy' => 'sk-'.$withDigit($random(48)),
+            'stripe' => 'sk_'.'live_'.$random(99),
+            'stripe_restricted' => 'rk_'.'test_'.$random(40),
+            'stripe_webhook' => 'wh'.'sec_'.$random(32),
+            'aws_access_key_id' => 'AK'.'IA'.$random(16, $upper),
+            'github' => 'gh'.'p_'.$random(36),
+            'github_fine_grained' => 'github'.'_pat_'.$random(22).'_'.$random(59),
+            'gitlab' => 'gl'.'pat-'.$random(20, $alnum.'_-'),
+            'slack' => 'xo'.'xb-'.Fake::digits(12).'-'.Fake::digits(13).'-'.$random(24),
+            'slack_webhook' => 'https://hooks.slack.com/'.'services/T'.$random(10, $upper).'/B'.$random(10, $upper).'/'.$random(24),
+            'google' => 'AI'.'za'.$random(35, $alnum.'_-'),
+            'hugging_face' => 'h'.'f_'.$random(34),
+            'groq' => 'gs'.'k_'.$random(52),
+            'xai' => 'xa'.'i-'.$random(80),
+            'sendgrid' => 'S'.'G.'.$random(22, $alnum.'_-').'.'.$random(43, $alnum.'_-'),
+            'npm' => 'np'.'m_'.$random(36),
+            'shopify' => 'shp'.'at_'.$random(32, $hex),
+            'laravel_app_key' => 'base64:'.base64_encode(random_bytes(32)),
+            'jwt' => 'ey'.'J'.$random(30, $alnum.'_-').'.ey'.'J'.$random(60, $alnum.'_-').'.'.$random(43, $alnum.'_-'),
+            'private_key' => '-----BEGIN RSA PRIV'."ATE KEY-----\n".implode("\n", array_map(static fn (): string => base64_encode(random_bytes(48)), range(1, 4)))."\n-----END RSA PRIV".'ATE KEY-----',
+            'aws_secret_access_key' => $random(40, $b64),
+            default => throw new InvalidArgumentException("No fake secret for [{$kind}]."),
+        };
     }
 
     /**

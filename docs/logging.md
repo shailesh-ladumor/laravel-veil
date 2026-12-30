@@ -45,6 +45,8 @@ Log::info('Signup from a@b.com', ['pan' => 'ABCPE1234F', 'plan' => 'pro']);
 - numbers in context (a card number logged as an integer is still redacted)
 - objects that can be cast to string
 
+With `secrets` in `global` (the default), API keys, tokens and passwords are redacted as well: `DB_PASSWORD=[SECRET]`, `mysql://app:[SECRET]@db/app`. Your [custom patterns](configuration.md#patterns) and [allow-list](configuration.md#allow-allow_patterns) apply too.
+
 Left untouched: exceptions (Laravel needs the `exception` object in context) and other objects. If exception messages may contain personal data, mask them where you throw them.
 
 ## Always irreversible

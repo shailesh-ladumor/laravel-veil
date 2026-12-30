@@ -16,8 +16,33 @@ Every check digit algorithm is ported from [python-stdnum](https://github.com/ar
 | `CREDIT_CARD` | 12–19 digits; groups split by spaces or dashes | Luhn, known IIN ranges and lengths | 0.95 / 1.0 | `4111 1111 1111 1111` |
 | `IBAN` | Country, check digits, BBAN; compact or in groups of 4 | Length per country (SWIFT registry), ISO 7064 Mod 97-10 | 0.95 / 1.0 | `DE28 6910 3889 0340 7816 97` |
 | `IP_ADDRESS` (off by default) | IPv4, IPv6 | `filter_var` | 0.7 / 0.85 | `192.0.2.44` |
+| `SECRET` (`secrets`) | API keys, tokens, private keys, passwords; see below | Published prefix and length, or a label next to the value | 0.85–1.0 | `DB_PASSWORD=<SECRET_1>` |
 
 Card schemes recognised: Visa, Mastercard (incl. 2-series), American Express, Discover, JCB, Diners Club, UnionPay, RuPay, Mir, Maestro.
+
+### Secrets
+
+Keys pasted into a prompt or written to a log. Every match is typed `SECRET`, so the model sees `<SECRET_1>`. Turn it on with `secrets` in `global` (it is in the default config since v0.5; add it to a config you published earlier).
+
+| Found by its format (0.95) | Found by its label (0.85–0.95) |
+|---|---|
+| Anthropic `sk-ant-…`, OpenAI `sk-…` / `sk-proj-…` | AWS secret access key after `aws_secret_access_key` |
+| Stripe `sk_live_…`, `rk_live_…`, `whsec_…` (and `_test_`) | `Authorization: Bearer …` |
+| AWS access key ID `AKIA…` / `ASIA…` | The password in `scheme://user:password@host` (0.9) |
+| GitHub `ghp_…`, `gho_…`, `ghs_…`, `github_pat_…`; GitLab `glpat-…` | A value after `password`, `secret`, `token`, `api_key`, `access_key` or `private_key` in `.env`, JSON, YAML or a query string, e.g. `DB_PASSWORD=…`, `"client_secret": "…"` |
+| Slack `xoxb-…` / `xoxp-…` and webhook URLs; Google `AIza…` | |
+| Hugging Face `hf_…`, Groq `gsk_…`, xAI `xai-…` | |
+| SendGrid `SG.….…`, npm `npm_…`, Shopify `shpat_…` | |
+| The Laravel `APP_KEY` (`base64:…`), JSON Web Tokens (`eyJ….eyJ….…`) | |
+| PEM and PGP private key blocks, `-----BEGIN … PRIVATE KEY-----` to `-----END …-----` (1.0) | |
+
+Only the value is masked: `DB_PASSWORD=<SECRET_1>`, `mysql://app:<SECRET_1>@db/app`. A labelled value needs at least 8 characters and a digit or a symbol, so prose such as "password: forgotten" is left alone, and references such as `${DB_PASSWORD}` are skipped. `Veil::isValid('SECRET', $value)` and the `veil:secret` rule accept only keys with a known format.
+
+Generic high-entropy strings without a prefix or a label are not detected: they collide with hashes, IDs and file names. Add your own key format with a [custom pattern](configuration.md#patterns).
+
+### Your own identifiers
+
+Customer IDs, employee codes or any other format of your app: add a regex to [`patterns`](configuration.md#patterns) and it is masked like a built-in type, as `<CUSTOMER_ID_1>`.
 
 ## India (`IN`)
 

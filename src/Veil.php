@@ -11,6 +11,7 @@ use Ladumor\Veil\Contracts\ValidatesValue;
 use Ladumor\Veil\Contracts\Vault;
 use Ladumor\Veil\Detection\Finding;
 use Ladumor\Veil\Detection\MaskResult;
+use Ladumor\Veil\Detection\PatternDetector;
 use Ladumor\Veil\Detection\RegexDetector;
 use Ladumor\Veil\Detection\Resolver;
 use Ladumor\Veil\Detection\TokenFormat;
@@ -18,6 +19,7 @@ use Ladumor\Veil\Detectors\Global\CreditCardDetector;
 use Ladumor\Veil\Detectors\Global\EmailDetector;
 use Ladumor\Veil\Detectors\Global\IbanDetector;
 use Ladumor\Veil\Detectors\Global\IpAddressDetector;
+use Ladumor\Veil\Detectors\Global\SecretDetector;
 use Ladumor\Veil\Exceptions\VeilException;
 use Ladumor\Veil\Packs\AU\AustraliaPack;
 use Ladumor\Veil\Packs\BR\BrazilPack;
@@ -54,6 +56,7 @@ final class Veil
         'credit_card' => CreditCardDetector::class,
         'iban' => IbanDetector::class,
         'ip_address' => IpAddressDetector::class,
+        'secrets' => SecretDetector::class,
     ];
 
     /**
@@ -88,6 +91,15 @@ final class Veil
     /** @var list<Detector>|null */
     private ?array $detectors = null;
 
+    /** @var list<PatternDetector>|null */
+    private ?array $patterns = null;
+
+    /** @var array<string, true> Normalised values that are never masked. */
+    private array $allowedValues = [];
+
+    /** @var list<string> */
+    private array $allowPatterns = [];
+
     private readonly TokenFormat $tokens;
 
     private readonly Resolver $resolver;
@@ -110,6 +122,20 @@ final class Veil
         /** @var list<string> $countries */
         $countries = (array) ($config['countries'] ?? []);
         $this->countries = array_values(array_unique(array_map(static fn (string $code): string => strtoupper($code), $countries)));
+
+        foreach ((array) ($config['allow'] ?? []) as $value) {
+            if (is_string($value) || is_int($value)) {
+                $this->allowedValues[self::allowKey((string) $value)] = true;
+            }
+        }
+
+        foreach ((array) ($config['allow_patterns'] ?? []) as $pattern) {
+            if (! is_string($pattern) || @preg_match($pattern, '') === false) {
+                throw VeilException::invalidAllowPattern(is_string($pattern) ? $pattern : get_debug_type($pattern));
+            }
+
+            $this->allowPatterns[] = $pattern;
+        }
     }
 
     /**
@@ -138,7 +164,29 @@ final class Veil
             }
         }
 
-        return $this->resolver->resolve($findings, $this->minConfidence());
+        $resolved = $this->resolver->resolve($findings, $this->minConfidence());
+
+        // After resolving, so an allowed value is left whole instead of a shorter match inside it winning.
+        return array_values(array_filter($resolved, fn (Finding $finding): bool => ! $this->isAllowed($finding->value)));
+    }
+
+    /**
+     * Whether a value is on the allow-list (config "allow" and "allow_patterns") and is never masked.
+     * "allow" ignores case, spaces and dashes; "allow_patterns" are matched against the value as found.
+     */
+    public function isAllowed(string $value): bool
+    {
+        if (isset($this->allowedValues[self::allowKey($value)])) {
+            return true;
+        }
+
+        foreach ($this->allowPatterns as $pattern) {
+            if (preg_match($pattern, $value) === 1) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -229,9 +277,6 @@ final class Veil
     }
 
     /**
-     * Clear the vault of a conversation.
-     */
-    /**
      * Restore placeholders in a text that arrives in chunks (a streamed reply),
      * including placeholders split across chunks. Call push() per chunk and
      * flush() at the end.
@@ -268,6 +313,9 @@ final class Veil
         }
     }
 
+    /**
+     * Clear the vault of a conversation.
+     */
     public function forget(string $vault): void
     {
         $this->vault->forget($vault);
@@ -293,7 +341,7 @@ final class Veil
     }
 
     /**
-     * Every enabled detector, global ones first.
+     * Every enabled detector: custom patterns first, then the global ones, then the country packs.
      *
      * @return list<Detector>
      */
@@ -303,7 +351,7 @@ final class Veil
             return $this->detectors;
         }
 
-        $detectors = [];
+        $detectors = $this->patterns();
 
         /** @var list<string|class-string<Detector>> $globals */
         $globals = (array) ($this->config['global'] ?? []);
@@ -345,6 +393,12 @@ final class Veil
     public function detector(string $type): ?Detector
     {
         $type = strtoupper($type);
+
+        foreach ($this->patterns() as $detector) {
+            if ($detector->type() === $type) {
+                return $detector;
+            }
+        }
 
         foreach (self::GLOBAL_DETECTORS as $class) {
             $detector = new $class;
@@ -407,6 +461,34 @@ final class Veil
         }
 
         return $pack;
+    }
+
+    /**
+     * The detectors of config("veil.patterns").
+     *
+     * @return list<PatternDetector>
+     */
+    private function patterns(): array
+    {
+        if ($this->patterns !== null) {
+            return $this->patterns;
+        }
+
+        $patterns = [];
+
+        /** @var array<string, string|array<string, mixed>> $definitions */
+        $definitions = (array) ($this->config['patterns'] ?? []);
+
+        foreach ($definitions as $type => $definition) {
+            $patterns[] = PatternDetector::fromConfig((string) $type, $definition);
+        }
+
+        return $this->patterns = $patterns;
+    }
+
+    private static function allowKey(string $value): string
+    {
+        return mb_strtolower((string) preg_replace('/[\s\-]+/u', '', trim($value)));
     }
 
     private function globalDetector(string $name): Detector

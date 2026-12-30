@@ -37,4 +37,24 @@ final class VeilException extends InvalidArgumentException
     {
         return new self("The token format [{$format}] must contain exactly one %s (type) followed by one %d (counter).");
     }
+
+    public static function invalidPatternType(string $type): self
+    {
+        return new self("The custom pattern type [{$type}] must start with a letter and use only letters, digits and underscores, e.g. CUSTOMER_ID.");
+    }
+
+    public static function invalidPattern(string $type, string $pattern): self
+    {
+        return new self("The custom pattern for [{$type}] is not a valid regular expression: [{$pattern}]. Include the delimiters, e.g. '/\\bCUST-\\d{6}\\b/'.");
+    }
+
+    public static function invalidPatternConfidence(string $type): self
+    {
+        return new self("The confidence of the custom pattern [{$type}] must be between 0 and 1.");
+    }
+
+    public static function invalidAllowPattern(string $pattern): self
+    {
+        return new self("The allow pattern [{$pattern}] in veil.allow_patterns is not a valid regular expression.");
+    }
 }

@@ -73,3 +73,15 @@ it('works as a log channel tap', function (): void {
     expect($handler->getRecords()[0]->message)->toBe('Signup [EMAIL]')
         ->and($handler->getRecords()[0]->context)->toBe(['pan' => '[IN_PAN]']);
 });
+
+it('redacts API keys and passwords written to the log', function (): void {
+    $key = Fake::secret('stripe');
+
+    $record = (new MaskPersonalDataProcessor)(record(
+        "Stripe failed with key {$key}",
+        ['env' => 'DB_PASSWORD=S3cret!pass', 'dsn' => 'mysql://app:pa55word@localhost/app'],
+    ));
+
+    expect($record->message)->toBe('Stripe failed with key [SECRET]')
+        ->and($record->context)->toBe(['env' => 'DB_PASSWORD=[SECRET]', 'dsn' => 'mysql://app:[SECRET]@localhost/app']);
+});

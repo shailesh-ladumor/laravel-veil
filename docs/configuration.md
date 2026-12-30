@@ -13,10 +13,12 @@ The country packs to run, by ISO 3166-1 alpha-2 code. Built in: `IN` (India), `U
 ## `global`
 
 ```php
-'global' => ['email', 'credit_card', 'iban'],
+'global' => ['email', 'credit_card', 'iban', 'secrets'],
 ```
 
-Detectors that run whatever the countries. Available: `email`, `credit_card`, `iban`, `ip_address`. You can also list a detector class here.
+Detectors that run whatever the countries. Available: `email`, `credit_card`, `iban`, `ip_address`, `secrets` (API keys, tokens, private keys and passwords, typed `SECRET`; see [Secrets](identifiers.md#secrets)). You can also list a detector class here.
+
+A config published before v0.5 does not list `secrets`: add it to turn it on.
 
 ## `packs`
 
@@ -103,6 +105,39 @@ Types to skip everywhere (scan, mask, AI middleware, logs). Validation rules sti
 ```
 
 Replaces a detector's context words. Words are matched case-insensitively, as whole words, within about 40 characters before or after a value. See each detector's defaults in [Supported identifiers](identifiers.md).
+
+## `patterns`
+
+```php
+'patterns' => [
+    'CUSTOMER_ID' => '/\bCUST-\d{6}\b/',
+
+    'EMPLOYEE_CODE' => [
+        'pattern'          => '/\bE\d{5}\b/',
+        'context'          => ['employee', 'staff'],
+        'requires_context' => true,  // ignore "E12345" without one of the words nearby
+        'confidence'       => 0.8,   // default 0.9
+    ],
+
+    'ORDER_REF' => '/order (?<value>\d{8})/i', // only the named group "value" is masked
+],
+```
+
+Identifiers of your own app, by type => regex. Write the regex with its delimiters, as for `preg_match()`. The type becomes the placeholder (`<CUSTOMER_ID_1>`, `[CUSTOMER_ID]`); it is upper-cased, and dashes, dots and spaces become underscores, so `customer-id` is `CUSTOMER_ID`.
+
+Custom patterns work everywhere a built-in type does: `mask()`, `unmask()`, the AI middleware, logs, `veil:scan`, `disabled_types`, `context_words` and the validation rule (`'veil:customer-id'`). They run before the built-in detectors, so on the same span a custom type wins a tie; a longer match, such as an e-mail address around it, still wins. A pattern that is not a valid regex throws a `VeilException` that names it.
+
+## `allow`, `allow_patterns`
+
+```php
+'allow' => ['support@example.com', '4242 4242 4242 4242'],
+
+'allow_patterns' => ['/@example\.com$/i', '/^CUST-0{6}$/'],
+```
+
+Values that are never masked: your own support address, a test card, a demo customer. `allow` compares whole values and ignores case, spaces and dashes, so `4242-4242-4242-4242` is allowed too. `allow_patterns` are regexes matched against each value as found; anchor them with `^` and `$` when they should match the whole value.
+
+The allow-list is applied after overlaps are resolved, so an allowed card number is left whole rather than a shorter match inside it being masked. It covers every type, secrets and custom patterns included. `Veil::isAllowed($value)` tells you whether a value is allowed, and `veil:scan` lists what the allow-list kept.
 
 ## `vault`
 

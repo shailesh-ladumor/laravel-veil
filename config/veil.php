@@ -39,11 +39,51 @@ return [
     |--------------------------------------------------------------------------
     |
     | Detectors that run whatever countries are enabled.
-    | Available: email, credit_card, iban, ip_address.
+    | Available: email, credit_card, iban, ip_address, secrets (API keys,
+    | tokens, private keys and passwords, typed SECRET).
     |
     */
 
-    'global' => ['email', 'credit_card', 'iban'],
+    'global' => ['email', 'credit_card', 'iban', 'secrets'],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Custom patterns
+    |--------------------------------------------------------------------------
+    |
+    | Identifiers of your own app, by type => regex (delimiters included).
+    | They are masked like any built-in type: <CUSTOMER_ID_1>. Use the array
+    | form for context words, and a named group "value" to mask only part of
+    | the match. Matches score 0.9 unless you set "confidence".
+    |
+    | 'CUSTOMER_ID' => '/\bCUST-\d{6}\b/',
+    | 'EMPLOYEE_CODE' => [
+    |     'pattern' => '/\bE\d{5}\b/',
+    |     'context' => ['employee', 'staff'],
+    |     'requires_context' => true,
+    | ],
+    |
+    */
+
+    'patterns' => [],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Allow-list
+    |--------------------------------------------------------------------------
+    |
+    | Values that are never masked, such as your support address or a test
+    | card. "allow" ignores case, spaces and dashes; "allow_patterns" are
+    | regexes matched against the value as found.
+    |
+    | 'allow' => ['support@example.com', '4242 4242 4242 4242'],
+    | 'allow_patterns' => ['/@example\.com$/i'],
+    |
+    */
+
+    'allow' => [],
+
+    'allow_patterns' => [],
 
     /*
     |--------------------------------------------------------------------------
