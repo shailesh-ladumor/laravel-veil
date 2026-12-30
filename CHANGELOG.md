@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-30
+
 ### Added
 
 - Custom patterns: `patterns` in `config/veil.php` masks identifiers of your own app by regex, as `<CUSTOMER_ID_1>`, with optional context words, required context, confidence and a `value` group. They work in the AI middleware, logs, `veil:scan` and validation rules (`veil:customer-id`).
@@ -69,7 +71,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - `VEIL_VAULT_DRIVER` and `VEIL_VAULT_STORE` environment variables.
 - Documentation in `docs/`: installation, usage, Laravel AI SDK, logging, validation, configuration, identifiers, troubleshooting.
 
-[Unreleased]: https://github.com/shailesh-ladumor/laravel-veil/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/shailesh-ladumor/laravel-veil/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/shailesh-ladumor/laravel-veil/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/shailesh-ladumor/laravel-veil/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/shailesh-ladumor/laravel-veil/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/shailesh-ladumor/laravel-veil/compare/v0.1.0...v0.2.0
